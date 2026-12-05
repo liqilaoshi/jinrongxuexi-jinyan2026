@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>芝麻开门 · 高级商务汉语</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#f4f6f9;
+  --card:#ffffff;
+  --card-alt:#f8fafc;
+  --fg:#132238;
+  --mute:#5a6b82;
+  --line:#e2e8f0;
+  --accent:#0f4c5c;
+  --accent-hover:#166478;
+  --accent-soft:#e6f0f2;
+  --on:#ffffff;
+  --gold:#b47b2b;
+  --gold-soft:#fdf8ee;
+  --gold-line:#ebd5b3;
+  --ok:#157347;
+  --ok-bg:#eaf6ef;
+  --bad:#c92a2a;
+  --bad-bg:#fff0f0;
+  --shadow-sm:0 2px 8px rgba(15,37,55,.04);
+  --shadow-md:0 8px 24px rgba(15,37,55,.07);
+  --shadow-lg:0 16px 40px rgba(15,37,55,.14);
+  --disp:"Noto Serif SC","Songti SC",serif;
+  --body:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b131e;--card:#131f2e;--card-alt:#19283a;--fg:#e8eef5;--mute:#93a5bc;--line:#26374d;
+    --accent:#38a3b8;--accent-hover:#4fb7cc;--accent-soft:#16313d;--on:#071921;
+    --gold:#e0a952;--gold-soft:#292116;--gold-line:#524024;
+    --ok:#51cf66;--ok-bg:#142e21;--bad:#ff8787;--bad-bg:#331818;
+    --shadow-sm:0 2px 8px rgba(0,0,0,.25);--shadow-md:0 8px 24px rgba(0,0,0,.35);--shadow-lg:0 16px 40px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b131e;--card:#131f2e;--card-alt:#19283a;--fg:#e8eef5;--mute:#93a5bc;--line:#26374d;
+  --accent:#38a3b8;--accent-hover:#4fb7cc;--accent-soft:#16313d;--on:#071921;
+  --gold:#e0a952;--gold-soft:#292116;--gold-line:#524024;
+  --ok:#51cf66;--ok-bg:#142e21;--bad:#ff8787;--bad-bg:#331818;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.25);--shadow-md:0 8px 24px rgba(0,0,0,.35);--shadow-lg:0 16px 40px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(68px + env(safe-area-inset-top,0px))}
+body{
+  margin:0;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:var(--bg);
+  color:var(--fg);
+  font:15.5px/1.75 var(--body);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{
+  max-width:940px;
+  margin:0 auto;
+  padding-left:max(18px,env(safe-area-inset-left,0px));
+  padding-right:max(18px,env(safe-area-inset-right,0px));
+  padding-block:22px 100px;
+}
+
+/* 顶部商务课题横幅 */
+.hero{
+  background:linear-gradient(135deg,#0f2537 0%,#0f4c5c 100%);
+  color:#ffffff;
+  border-radius:16px;
+  padding:26px 28px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow-md);
+  position:relative;
+  overflow:hidden;
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  right:-40px;top:-40px;
+  width:200px;height:200px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(224,169,82,.22) 0%,transparent 70%);
+  pointer-events:none;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);
+  color:#f7d794;
+  font-size:.78rem;font-weight:700;letter-spacing:.04em;
+  padding:3px 10px;border-radius:99px;margin-bottom:10px;
+}
+.hero h1{font:900 1.95rem/1.25 var(--disp);margin:0 0 8px;letter-spacing:.02em}
+.hero .goal{font-size:.96rem;color:rgba(255,255,255,.92);margin:0 0 8px;font-weight:500}
+.hero .meta{font-size:.82rem;color:rgba(255,255,255,.68);margin:0;line-height:1.5}
+
+/* 吸顶导航与进度条 */
+.topbar{
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:10;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  padding:10px 0 8px;
+  margin-bottom:6px;
+  border-bottom:1px solid var(--line);
+}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav button{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 13px;border-radius:99px;font-size:.88rem;font-weight:500;
+  background:var(--card);border:1px solid var(--line);color:var(--mute);
+  transition:all .18s ease;
+}
+nav button:hover{border-color:var(--accent);color:var(--fg)}
+nav button.on{
+  background:var(--accent);color:var(--on);border-color:var(--accent);
+  font-weight:700;box-shadow:0 3px 10px rgba(15,76,92,.25);
+}
+nav button .step-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;font-size:.74rem;
+  background:rgba(128,128,128,.15);
+}
+nav button.on .step-num{background:rgba(255,255,255,.22);color:#fff}
+
+.timer-bar{
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:10px 16px;margin-top:10px;box-shadow:var(--shadow-sm);
+}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:.95rem;color:var(--accent)}
+.progress-track{
+  flex:1;min-width:120px;height:6px;background:var(--line);border-radius:99px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--gold));
+  border-radius:99px;transition:width .4s ease;
+}
+
+/* 通用控件 */
+h2{font:700 1.45rem/1.3 var(--disp);margin:0;color:var(--fg)}
+h3{
+  font-size:1.06rem;font-weight:700;margin:26px 0 12px;color:var(--accent);
+  display:flex;align-items:center;gap:8px;
+}
+h3::before{
+  content:"";display:inline-block;width:4px;height:16px;border-radius:2px;background:var(--gold);
+}
+.mute{color:var(--mute);font-size:.87rem}
+button,select,input,textarea{
+  font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);
+  border-radius:8px;padding:6px 12px;max-width:100%;transition:all .16s ease;
+}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-weight:500}
+button:hover{background:var(--card-alt);border-color:var(--mute)}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover);transform:translateY(-1px)}
+input:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
+}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+textarea{width:100%;min-height:76px;resize:vertical;line-height:1.6}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+
+/* 主内容卡片 */
+section{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-top:4px solid var(--accent);
+  border-radius:14px;
+  padding:24px 26px;
+  margin-top:16px;
+  box-shadow:var(--shadow-sm);
+  animation:fadeIn .25s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sec-head{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line);
+}
+.time-pill{
+  background:var(--accent-soft);color:var(--accent);
+  font-size:.82rem;font-weight:700;padding:4px 12px;border-radius:99px;
+}
+
+/* 生词卡片网格 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+.word{
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:10px;padding:12px 14px;min-width:0;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.word:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.word.starred{background:var(--gold-soft);border-color:var(--gold-line);border-left-color:var(--gold)}
+.word-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:4px}
+.word b{font:700 1.32rem/1.3 var(--disp);color:var(--fg)}
+.word-btns{display:flex;gap:4px;flex-shrink:0}
+.word-btns button{padding:3px 8px;font-size:.78rem;border-radius:6px}
+.word-btns button.star-on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.word .meta-line{margin:2px 0 6px;font-size:.85rem;color:var(--mute)}
+.word .py{color:var(--accent);font-weight:600}
+.word .pos{
+  display:inline-block;background:var(--card-alt);border:1px solid var(--line);
+  padding:0 5px;border-radius:4px;font-size:.76rem;margin:0 3px;
+}
+.word .eg{margin:0;font-size:.88rem;color:var(--fg);padding-top:6px;border-top:1px dashed var(--line)}
+.hide .py,.hide .en{
+  background:var(--line);color:transparent;border-radius:4px;user-select:none;padding:0 4px;
+}
+
+/* 提示框与文本容器 */
+.box{
+  background:var(--accent-soft);border-left:4px solid var(--accent);
+  border-radius:0 10px 10px 0;padding:14px 18px;margin:12px 0;font-size:.94rem;
+}
+.article-card{
+  background:var(--card-alt);border:1px solid var(--line);border-radius:12px;
+  padding:18px 22px;margin:12px 0;
+}
+.article-card p{text-indent:2em;margin:0 0 12px;line-height:1.85}
+.article-card p:last-child{margin-bottom:0}
+
+/* 听力对话气泡 */
+.chat{display:flex;flex-direction:column;gap:10px;padding:4px 0}
+.bubble{
+  max-width:86%;padding:10px 14px;border-radius:12px;font-size:.93rem;line-height:1.65;
+  border:1px solid var(--line);background:var(--card);
+}
+.bubble.m{align-self:flex-start;border-bottom-left-radius:3px}
+.bubble.f{align-self:flex-end;background:var(--gold-soft);border-color:var(--gold-line);border-bottom-right-radius:3px}
+.bubble .role{font-size:.76rem;font-weight:700;color:var(--mute);margin-bottom:2px;display:block}
+.bubble.f .role{color:var(--gold)}
+
+/* 练习题与反馈 */
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q:last-of-type{border-bottom:none}
+.q label{display:block;font-weight:500;margin-bottom:6px}
+.q input{min-width:210px}
+.fb{font-size:.86rem;font-weight:600;padding:3px 10px;border-radius:6px;display:inline-block}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok);background:var(--ok-bg)}
+.fb.bad{color:var(--bad);background:var(--bad-bg)}
+.score{font-size:.95rem;color:var(--accent);margin-left:4px}
+
+/* 折叠参考区 */
+details{
+  margin-top:10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card-alt);overflow:hidden;
+}
+summary{
+  padding:9px 14px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--accent);
+  list-style:none;display:flex;align-items:center;gap:6px;user-select:none;
+}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;transition:transform .2s ease;color:var(--gold)}
+details[open] summary::before{transform:rotate(90deg)}
+details .box{margin:0;border-left:none;border-top:1px solid var(--line);border-radius:0;background:var(--card)}
+
+/* 数据表格 */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+th{background:var(--accent-soft);color:var(--accent);font-weight:700;text-align:right;padding:9px 16px;border-bottom:1px solid var(--line)}
+td{padding:8px 16px;text-align:right;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--card-alt)}
+th:first-child,td:first-child{text-align:left}
+
+/* 底部翻页栏 */
+.sec-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:24px;padding-top:16px;border-top:1px solid var(--line);
+}
+
+/* 悬浮笔记按钮与抽屉 */
+#fab{
+  position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  z-index:15;padding:11px 20px;border-radius:99px;
+  background:linear-gradient(135deg,var(--accent),#176b80);
+  box-shadow:0 6px 20px rgba(15,76,92,.35);
+}
+#drawer{
+  position:fixed;top:0;bottom:0;right:0;width:min(420px,100%);
+  background:var(--card);border-left:1px solid var(--line);z-index:25;
+  overflow:auto;box-shadow:var(--shadow-lg);
+  padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));
+}
+#out{min-height:220px;font-size:.86rem;background:var(--card-alt);margin-top:8px}
+[hidden]{display:none!important}
+
+@media (max-width:600px){
+  .hero{padding:20px 18px}
+  .hero h1{font-size:1.55rem}
+  section{padding:18px 16px}
+  .bubble{max-width:94%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge">EXECUTIVE MANDARIN · 60 MINS</div>
+    <h1>芝麻开门：贷款与加息</h1>
+    <p class="goal">学习目标：掌握 39 个核心财经词语，熟练运用四大商务句型进行专业表达</p>
+    <p class="meta">主题与生词参照《新丝路》高级速成商务汉语 I 第二课；对话、短文和例句为本课另行编写，公司与账号均为虚构。</p>
+  </header>
+
+  <div class="topbar">
+    <nav id="nav" aria-label="课程环节"></nav>
+  </div>
+
+  <div class="timer-bar">
+    <button id="tbtn" class="main">▶ 开始上课计时</button>
+    <span id="clock" aria-live="polite">00:00 / 60:00</span>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="pbar"></div></div>
+    <span id="pace" class="mute"></span>
+  </div>
+
+  <main id="main"></main>
+</div>
+
+<button id="fab" class="main">📒 我的笔记</button>
+<aside id="drawer" hidden>
+  <div class="row" style="justify-content:space-between;margin-top:0">
+    <h2>📒 学习笔记与档案</h2>
+    <button id="close">✕ 关闭</button>
+  </div>
+  <p class="mute">笔记、造句和收藏的生词自动保存在当前设备浏览器中。清除浏览数据会丢失，下课请复制或下载备份。</p>
+  <label for="free" style="font-weight:600;display:block;margin-bottom:4px">课堂随手记</label>
+  <textarea id="free" data-save placeholder="在此记录课堂要点、生词联想或老师点评..."></textarea>
+  <div class="row">
+    <button id="copy" class="main">复制全部笔记</button>
+    <button id="dl">下载 TXT 档案</button>
+    <span id="msg" class="mute"></span>
+  </div>
+  <textarea id="out" readonly aria-label="笔记汇总"></textarea>
+</aside>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let store={};try{store=JSON.parse(localStorage.getItem('sesame2'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('sesame2',JSON.stringify(store))}catch(e){$('#msg').textContent='浏览器未允许保存，请及时复制笔记。'}};
+const stars=()=>store.stars||(store.stars=[]);
+
+const L=`申请书|shēnqǐngshū|名|written application|请在周一前把贷款申请书发给我们。
+提交|tíjiāo|动|submit|我们已经提交了全部财务资料。
+审核|shěnhé|动|examine and approve|银行正在审核这家公司的信用记录。
+实地考察|shídì kǎochá|动|on-site inspection|投资方下个月要来工厂实地考察。
+潜力|qiánlì|名|potential|东南亚市场的增长潜力很大。
+信任|xìnrèn|动/名|trust|感谢您长期以来对我们的信任。
+支付|zhīfù|动|pay|客户应在收货后十天内支付货款。
+转账|zhuǎnzhàng|动|transfer money|财务部今天下午给供应商转账。
+账号|zhànghào|名|account number|转账前请再核对一遍账号。
+签订|qiāndìng|动|sign (a contract)|双方昨天签订了合作协议。
+合同|hétong|名|contract|这份合同的有效期是三年。
+工作日|gōngzuòrì|名|working day|款项将在三个工作日内到账。
+受理|shòulǐ|动|accept and process|本行暂不受理个人的这类申请。
+客户|kèhù|名|client|我们要定期回访重要客户。
+抵押物|dǐyāwù|名|collateral|他用房产作为贷款的抵押物。`;
+
+const R=`加息|jiā xī|动|raise interest rates|市场认为央行年底还会加息。
+频繁|pínfán|形|frequent|汇率频繁波动，增加了出口风险。
+政策|zhèngcè|名|policy|新的税收政策明年开始实行。
+调控|tiáokòng|动|regulate (macro control)|政府出台措施调控房地产市场。
+增幅|zēngfú|名|rate of increase|今年销售额的增幅超过两成。
+外贸|wàimào|名|foreign trade|这个城市的经济很依赖外贸。
+顺差|shùnchā|名|trade surplus|本季度贸易顺差进一步扩大。
+负面|fùmiàn|形|negative|这条消息对股价产生了负面影响。
+攀升|pānshēng|动|climb, rise|原材料价格持续攀升。
+投放|tóufàng|动|put into circulation / market|公司计划向市场投放一批新产品。
+抑制|yìzhì|动|curb|加息有助于抑制过热的投资。
+供应|gōngyìng|动/名|supply|节日期间要保证食品供应。
+稳定|wěndìng|形/动|stable; stabilise|稳定物价是央行的重要目标。
+延期|yán qī|动|postpone|由于资金不足，项目只好延期。
+利息|lìxī|名|interest|这笔贷款每月要还多少利息？
+预期|yùqī|动/名|expect; expectation|本季度利润超出了市场预期。
+转存|zhuǎncún|动|re-deposit at the new rate|利率上调后，不少人去银行办理转存。
+理财|lǐ cái|动|manage finances|越来越多的年轻人开始学习理财。
+利息税|lìxīshuì|名|tax on interest|政府决定下调利息税。
+收益|shōuyì|名|return, earnings|高收益往往意味着高风险。
+优势|yōushì|名|advantage|价格是我们最大的优势。
+荡然无存|dàngrán wúcún|成语|vanish completely|丑闻曝光后，客户的信任荡然无存。
+率先|shuàixiān|副|be the first to|这家银行率先降低了手续费。
+旗下|qíxià|名|under (a company's) banner|集团旗下有三家子公司。`;
+
+const parse=s=>s.split('\n').map(l=>l.split('|'));
+const words=[...parse(L),...parse(R)];
+
+const dialog=[
+['男','您好，这里是北辰公司。'],
+['女','请问是王经理吗？我是南海投资公司的陈敏。'],
+['男','陈小姐您好，我就是。'],
+['女','贵公司提交的贷款申请书和相关资料我们已经收到。经过仔细审核和实地考察，我们认为这个项目很有潜力，原则上同意提供三百万元贷款。不过，利率要比同期银行贷款利率高零点五个百分点。'],
+['男','这个条件我们可以接受，非常感谢贵公司的信任。'],
+['女','放款之前，我想确认一下支付方式。收款账户名是青岛海蓝文化传播有限公司，对吗？'],
+['男','对。开户行是中国建设银行，账号是六二二七，零零零零，一二三四。'],
+['女','好的。另外，您希望什么时候签订合同？'],
+['男','最好在下周五之前。还有，听说贵公司有三个工作日快速贷款业务，我们能申请吗？'],
+['女','很抱歉，这项业务目前只受理上海地区的客户，而且需要提供房产或设备作为抵押物。贵公司的贷款，我们会在合同签订后七个工作日内转账。'],
+['男','明白了，那我们等您的消息。'],
+['女','好的，有问题随时联系，再见！']];
+
+const article=[
+'本月十五日起，某国央行把存款和贷款利率分别上调0.25和0.20个百分点。这是今年第四次加息，如此频繁地调整利率政策，在该国并不多见。',
+'分析人士认为，加息在预期之中。今年以来，该国投资增幅偏高，外贸顺差不断扩大，市场上投放的货币过多，食品和能源价格持续攀升，给居民生活带来了负面影响。央行希望通过调控抑制货币供应的过快增长，保持物价稳定。',
+'受影响最直接的是房贷客户。有人决定把购房计划延期，也有人打算提前还款，以减少利息支出。对存款人来说，如果定期存款刚存不久，可以考虑转存；如果快要到期，转存反而可能损失利息。',
+'加息和下调利息税还改变了理财市场。过去，不少银行理财产品可以免缴利息税，收益只要略高于存款就能吸引客户。如今存款收益提高，这一优势几乎荡然无存。为留住客户，某银行率先调整收费，将旗下部分理财产品的管理费从1.2%降至0.6%。'];
+
+const T=(id,list)=>list.map((x,i)=>`<div class="q" data-tf="${x[1]?1:0}" data-why="${x[2]}">${i+1}. ${x[0]}<div class="row"><select id="${id}${i}" aria-label="判断"><option value="">— 请选择 —</option><option value="1">✓ 正确</option><option value="0">✕ 错误</option></select><span class="fb"></span></div></div>`).join('');
+const C=(id,list)=>list.map((x,i)=>`<div class="q" data-ans="${x[1]}">${i+1}. ${x[0]}<div class="row"><input id="${id}${i}" placeholder="请输入答案..." aria-label="填写答案" autocomplete="off"><span class="fb"></span></div></div>`).join('');
+const check='<div class="row"><button class="main" data-check>✓ 批改核对</button><button data-show>显示答案</button><b class="score"></b></div>';
+const ref=(label,body)=>`<details><summary>${label}</summary><div class="box">${body}</div></details>`;
+const write=(id,label,hint)=>`<div class="q"><label for="${id}">${label}</label><textarea id="${id}" data-save data-label="${label.replace(/<[^>]+>/g,'')}" placeholder="${hint||'在这里输入你的商务表达...'}"></textarea></div>`;
+const own=(id,label)=>ref('📂 老师／学生自备教材原文（可粘贴）',`<textarea id="${id}" data-save aria-label="${label}" placeholder="把${label}粘贴在这里，内容仅保存在本机浏览器"></textarea>`);
+
+const word=w=>`<div class="word" data-card="${w[0]}">
+  <div class="word-top">
+    <b>${w[0]}</b>
+    <div class="word-btns">
+      <button data-say="${w[0]}。${w[4]}" aria-label="朗读${w[0]}">🔊 朗读</button>
+      <button data-star="${w[0]}" aria-pressed="false">☆ 收藏</button>
+    </div>
+  </div>
+  <div class="meta-line"><span class="py">${w[1]}</span> <span class="pos">${w[2]}</span> <span class="en">${w[3]}</span></div>
+  <p class="eg">${w[4]}</p>
+</div>`;
+
+const pattern=(id,title,explain,eg,task,need,model)=>`<h3>${title}</h3><p>${explain}</p><div class="box">${eg.join('<br>')}</div><div class="q" data-need="${need}"><label for="${id}">${task}</label><textarea id="${id}" data-save data-label="${title}：${task}"></textarea><div class="row"><button data-pat>🔍 检查句型结构</button><span class="fb" aria-live="polite"></span></div>${ref('查看参考答案',model)}</div>`;
+
+const secs=[
+['导入',5,`<p>进入正课前，请结合自身商业经验思考并回答以下两个问题（建议每题用两三句话作答）：</p>${write('w1','1. 你的公司或朋友向银行或投资方借过钱吗？对方看重什么？')}${write('w2','2. 利率上升时，个人和企业分别会怎么做？')}<div class="box"><strong>🗺️ 本课学习路线：</strong>生词攻坚 → 电话洽谈贷款（听）→ 央行加息解析（读）→ 四大核心句型 → 商务角色扮演与数据讨论<br><span class="mute">文化点滴：标题“芝麻开门”出自《一千零一夜》的开门口令，在商务语境中喻指企业获取融资与资金渠道的钥匙。</span></div>`],
+['生词',12,`<p>建议先遮住拼音与英文自测读音和词义，再点击核对；点击 <strong>☆ 收藏</strong> 的生词会自动同步至你的笔记档案。</p><div class="row"><button id="peek">👁️ 遮住拼音和英文</button></div><div id="words"><h3>听力核心词语（15）</h3><div class="grid">${parse(L).map(word).join('')}</div><h3>阅读核心词语（24）</h3><div class="grid">${parse(R).map(word).join('')}</div></div><h3>一、语境选词填空</h3><div data-set>${C('v',[
+['请在周五前向我行（ ）贷款材料。（提交／受理）','提交'],['没有（ ），银行很难批准这么大的贷款。（抵押物／申请书）','抵押物'],['成本不断（ ），利润空间越来越小。（攀升／投放）','攀升'],['政府采取措施（ ）房价过快上涨。（抑制／供应）','抑制'],['这家公司（ ）推出了手机转账服务。（率先／频繁）','率先'],['受天气影响，交货日期只能（ ）。（延期／预期）','延期']])}${check}</div><h3>二、商务搭配：填入恰当的动词</h3><p class="mute">备选动词：签订 吸引 保持 办理 带来</p><div data-set>${C('m',[['（ ）合同','签订'],['（ ）投资者','吸引'],['（ ）物价稳定','保持'],['（ ）转存业务','办理'],['（ ）负面影响','带来']])}${check}</div>`],
+['听力',12,`<p><strong>商务场景：</strong>投资公司风控专员致电贷款申请企业。请先盲听两遍，抓取关键财务条款。</p><div class="row"><button class="main" id="play">▶ 播放对话</button><button id="stop">■ 停止</button><label>语速 <select id="rate"><option value="0.8">0.8x 慢速</option><option value="1" selected>1.0x 正常</option><option value="1.15">1.15x 较快</option></select></label></div><p class="mute" id="ttsnote">声音由浏览器语音引擎合成，效果因设备而异。如持有配套音频，也可在下方导入本地文件播放：</p><div class="row"><input type="file" id="file" accept="audio/*" aria-label="选择录音文件"><audio id="audio" controls hidden></audio></div>
+<h3>一、判断正误</h3><div data-set>${T('l',[['打电话的男士代表投资公司。',0,'男士在申请贷款的北辰公司。'],['投资公司原则上同意提供贷款。',1,'“原则上同意提供三百万元贷款”。'],['贷款利率和同期银行利率一样。',0,'高0.5个百分点。'],['双方已经签订了合同。',0,'男士只是希望下周五之前签订。'],['快速贷款业务需要抵押物。',1,'需要房产或设备作抵押物。']])}${check}</div>
+<h3>二、精听填表（抓取关键数据）</h3><div data-set>${C('f',[['投资方（公司简称）','南海投资公司|南海投资|南海'],['收款账户名','青岛海蓝文化传播有限公司'],['开户银行','中国建设银行|建设银行|建行'],['账号（数字）','622700001234'],['利率比同期银行贷款高几个百分点','0.5|零点五'],['希望签订合同的时间','下周五之前|下周五前|下周五以前'],['快速贷款几个工作日','3|三|3个|三个']])}${check}</div>
+<h3>三、商务句式替换练习（熟读并替换画线部分）</h3><div class="box">我公司对这些资料进行了<u>仔细审核</u>。<br>我们认为贵公司的<u>项目</u>很有发展潜力。<br>我还需要跟您确认一下<u>支付方式</u>。<br>如果没有什么意外的话，<u>下周就能签合同</u>。</div>${ref('📜 查看听力原文（完成练习后再核对）',`<div class="chat">${dialog.map(d=>`<div class="bubble ${d[0]==='男'?'m':'f'}"><span class="role">${d[0]==='男'?'王经理 · 北辰公司（申请方）':'陈敏 · 南海投资（投资方）'}</span>${d[1]}</div>`).join('')}</div>`)}${own('own1','教材录音文本')}`],
+['阅读',12,`<p>建议限时 <strong>4 分钟</strong> 速读完财经短文（短文为教学虚构，数据不代表现实利率）。</p><h3>一年第四次加息</h3><div class="article-card">${article.map(p=>`<p>${p}</p>`).join('')}</div>
+<h3>一、从短文中提取对应专业词汇</h3><div data-set>${C('s',[['提高利息','加息'],['调节控制','调控'],['增加的幅度','增幅'],['推迟期限','延期'],['管理钱财','理财'],['一点儿也没有留下','荡然无存'],['第一个做某事','率先']])}${check}</div>
+<h3>二、阅读理解判断</h3><div data-set>${T('r',[['这是该国今年第一次加息。',0,'是第四次。'],['该国出口总额大于进口总额。',1,'外贸顺差表示出口大于进口。'],['央行加息是为了增加货币投放。',0,'是为了抑制货币供应过快增长。'],['所有存款人都应该马上转存。',0,'快到期的定期存款转存可能损失利息。'],['存款收益提高后，理财产品的优势变小了。',1,'“这一优势几乎荡然无存”。']])}${check}</div>
+<h3>三、深度简答</h3>${write('r1','1. 央行为什么加息？')}${write('r2','2. 为什么有的房贷客户要提前还款？')}${write('r3','3. 那家银行为什么降低管理费？')}${ref('查看参考答案','1. 投资增幅偏高、货币投放过多、物价上涨，央行要抑制货币供应过快增长，稳定物价。<br>2. 加息后利息支出增加，提前还款可以少付利息。<br>3. 理财产品的优势减弱，降费是为了留住客户。')}${own('own2','教材阅读短文')}`],
+['句型',12,`<p>先研读例句结构，再完成造句。“检查句型结构”会自动核验关键关联词与句子完整度，细腻语序可对照参考答案。</p>
+${pattern('p1','1. 分别……',"用于不同对象各自对应不同的动作或数值，放在动词前，前后对应顺序必须一致。",['销售部和财务部分别提交了报告。','大米和食用油的价格分别上涨了5%和8%。'],'黄金和白银的价格今年各涨了多少？（用“分别”作答）','分别','黄金和白银的价格今年分别上涨了12%和7%。（数字为练习假设）')}
+${pattern('p2','2. 受……（的）影响',"说明客观原因，后面接产生的结果。常见句式：受A影响，B……；B受A影响最大。",['受油价上涨影响，运输成本明显增加。','受本次加息影响最大的是房贷客户。'],'为什么不少出口企业利润下降了？（结合“受……影响”与“本币升值”）','受.+影响&升值','受本币升值影响，不少出口企业的利润下降了。')}
+${pattern('p3','3. 从……（调）减至／增至……',"“至”后面接变化后的最终数值。注意区分：降低了30%（幅度）≠ 降至30%（结果）。",['管理费从1.2%降至0.6%。','员工人数从200人增至350人。'],'这个城市的房价涨得厉害吗？（用“从……涨至……”描述）','从.+[涨增升]至','涨得很厉害，每平方米从两万元涨至三万元。（数字为练习假设）')}
+${pattern('p4','4. A高于／低于B……个百分点',"“百分点”用于两个百分数直接相减。例如利率从4%升到5%，是上升1个百分点（也可以说增长了25%）。",['贷款利率高于同期存款利率2个百分点。'],'甲产品收益率是3.5%，乙产品是3%。请用本句型比较。','[高低]于.+百分点','甲产品的收益率高于乙产品0.5个百分点。')}
+<h3>商务病句辨析</h3><div data-set>${T('g',[['“苹果和香蕉的价格上涨了分别3%和5%。”这个句子语法正确。',0,'“分别”应放在动词前，说“分别上涨了3%和5%”。'],['“受到加息的影响，很多人推迟了购房计划。”这个句子语法正确。',1,'“受（到）……的影响”在书面语中完全正确。'],['“费用从100元减少至了到80元。”这个句子语法正确。',0,'“至”已包含“到”的意思，应说“从100元减至80元”。']])}${check}</div>
+<h3>职场实战造句</h3><p>从你收藏的生词中挑选三个，各写一个贴近你实际工作场景的句子。</p>${write('z1','实战造句一')}${write('z2','实战造句二')}${write('z3','实战造句三')}`],
+['讨论总结',7,`<h3>一、商务角色扮演（3分钟）</h3><div class="box"><strong>甲方（融资申请人）：</strong>阐述项目增长潜力，争取更优惠的贷款利率与更快的放款周期。<br><strong>乙方（投资机构代表）：</strong>核实抵押物资质，说明利率标准、支付账户要求与签约节点。<br><strong>任务要求：</strong>对话中至少融入 6 个本课生词和 2 个核心句型。</div>
+<h3>二、看财务数据说话（3分钟）</h3><p class="mute">人民币贷款基准利率节选（年利率%），据教材图表，属2007年及以前的历史数据。</p><div class="tbl"><table><tr><th>调整日期</th><th>1年期（%）</th><th>5年以上（%）</th></tr><tr><td>2004.10.29</td><td>5.58</td><td>6.12</td></tr><tr><td>2006.08.19</td><td>6.12</td><td>6.84</td></tr><tr><td>2007.03.18</td><td>6.39</td><td>7.11</td></tr><tr><td>2007.07.21</td><td>6.84</td><td>7.38</td></tr><tr><td>2007.12.21</td><td>7.47</td><td>7.83</td></tr></table></div>
+${write('d1','1. 请运用“从……增至……”和“高于……个百分点”描述上表中的利率变化')}
+${write('d2','2. 你所在国家近期利率政策有何变化？对个人消费和企业融资分别带来什么影响？')}
+<h3>三、课后复盘与邮件写作（1分钟）</h3>${write('d3','今天最有价值的三个财经词语和一个句型')}<div class="box"><strong>📧 课后商务邮件任务：</strong>假设你是北辰公司王经理，请写一封 100 字左右的正式商务邮件，向南海投资陈敏确认收款账户信息及签约时间。</div>${write('d4','课后商务邮件草稿')}`]];
+
+$('#main').innerHTML=secs.map((s,i)=>`<section id="s${i}" ${i?'hidden':''}>
+  <div class="sec-head">
+    <h2>${i+1}. ${s[0]}</h2>
+    <span class="time-pill">⏱ 建议 ${s[1]} 分钟</span>
+  </div>
+  ${s[2]}
+  <div class="sec-foot">
+    <div>${i?`<button data-go="${i-1}">← 上一环节</button>`:''}</div>
+    <div>${i<5?`<button class="main" data-go="${i+1}">下一环节 →</button>`:'<button class="main" id="finish">📒 生成并整理我的笔记</button>'}</div>
+  </div>
+</section>`).join('');
+
+$('#nav').innerHTML=secs.map((s,i)=>`<button data-go="${i}" class="${i?'':'on'}"><span class="step-num">${i+1}</span>${s[0]} · ${s[1]}′</button>`).join('');
+
+$$('[data-save]').forEach(e=>{e.value=store[e.id]||'';e.addEventListener('input',()=>{store[e.id]=e.value;save();if(!$('#drawer').hidden&&e.id==='free')report()})});
+
+const paintStars=()=>{
+  const st=stars();
+  $$('[data-star]').forEach(b=>{
+    const on=st.includes(b.dataset.star);
+    b.classList.toggle('star-on',on);
+    b.textContent=on?'★ 已收藏':'☆ 收藏';
+    b.setAttribute('aria-pressed',on);
+    const card=b.closest('.word');
+    if(card)card.classList.toggle('starred',on);
+  });
+};
+paintStars();
+
+function report(){
+ const sv=words.filter(w=>stars().includes(w[0]));
+ let t='《芝麻开门：贷款与加息》学习笔记\n====================================\n\n【课堂随手记】\n'+(store.free||'（无）')+'\n\n【收藏财经生词】\n'+(sv.map(w=>`• ${w[0]} [${w[1]}] (${w[2]}) ${w[3]}\n  例句：${w[4]}`).join('\n')||'（无）')+'\n\n【我的商务造句与写作】\n';
+ t+=$$('textarea[data-label]').filter(e=>e.value.trim()).map(e=>`▸ ${e.dataset.label}\n  ${e.value.trim()}`).join('\n\n')||'（无）';
+ t+='\n\n【错题巩固记录】\n'+(Object.values(store.wrong||{}).join('\n')||'（无）');
+ $('#out').value=t}
+const openNotes=()=>{$('#drawer').hidden=false;report();$('#free').focus()};
+
+const norm=s=>s.replace(/[\s，,。.％%（）()]/g,m=>m==='.'?'.':'').replace(/。/g,'');
+function grade(set,reveal){let n=0;const qs=[...set.querySelectorAll('.q')];
+ store.wrong||(store.wrong={});
+ qs.forEach(q=>{const el=q.querySelector('select,input'),fb=q.querySelector('.fb'),tf=q.dataset.tf;
+  const answers=tf!==undefined?[tf]:q.dataset.ans.split('|');
+  const ok=answers.map(norm).includes(norm(el.value));
+  const shown=tf!==undefined?(tf==='1'?'正确':'错误')+'。'+q.dataset.why:answers[0];
+  if(reveal){fb.className='fb';fb.textContent='参考答案：'+shown;return}
+  n+=ok;fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'✓ 回答正确'+(tf!==undefined?'。'+q.dataset.why:''):el.value?'✕ 不太准确，再想想':'请先作答';
+  if(ok)delete store.wrong[el.id];else if(el.value)store.wrong[el.id]=q.firstChild.textContent.trim()+' → '+shown});
+ if(!reveal){set.querySelector('.score').textContent=`得分：${n} / ${qs.length}`;save()}}
+
+let voices=[];const tts='speechSynthesis' in window;
+const loadV=()=>voices=tts?speechSynthesis.getVoices().filter(v=>/^zh[-_](CN|TW)|cmn/i.test(v.lang)):[];
+loadV();if(tts)speechSynthesis.onvoiceschanged=loadV;
+function say(lines){if(!tts){$('#ttsnote').textContent='此浏览器不支持语音合成，请由老师朗读或选择录音文件。';return}
+ speechSynthesis.cancel();lines.forEach(([who,text])=>{const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=+$('#rate').value;u.pitch=who==='男'?0.75:1.15;if(voices.length)u.voice=voices[who==='男'&&voices.length>1?1:0];speechSynthesis.speak(u)})}
+
+let cur=0;
+function go(i){cur=i;$$('section').forEach((s,j)=>s.hidden=j!==i);$$('#nav button').forEach((b,j)=>b.classList.toggle('on',i===j));if(tts)speechSynthesis.cancel();window.scrollTo({top:0,behavior:'smooth'});pace()}
+let elapsed=0,since=0;const secsNow=()=>Math.floor((elapsed+(since?Date.now()-since:0))/1000);
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function pace(){
+  const s=secsNow();
+  $('#clock').textContent=fmt(s)+' / 60:00';
+  $('#pbar').style.width=Math.min(100,(s/3600)*100)+'%';
+  const end=secs.slice(0,cur+1).reduce((a,x)=>a+x[1],0)*60;
+  $('#pace').textContent=s?(s>end?'⚠ 本环节已超时，建议进入下一部分':`建议在第 ${end/60} 分钟前完成本环节`):'';
+}
+setInterval(()=>since&&pace(),1000);
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go!==undefined)go(+d.go);
+ else if(d.say)say([['女',d.say]]);
+ else if(d.star){const a=stars(),i=a.indexOf(d.star);i<0?a.push(d.star):a.splice(i,1);save();paintStars()}
+ else if(d.check!==undefined||d.show!==undefined)grade(b.closest('[data-set]'),d.show!==undefined);
+ else if(d.pat!==undefined){const q=b.closest('.q'),v=q.querySelector('textarea').value.trim(),fb=q.querySelector('.fb');
+  const miss=!q.dataset.need.split('&').every(r=>new RegExp(r).test(v));
+  fb.className='fb '+(miss||v.length<10?'bad':'ok');fb.textContent=miss?'✕ 还没用对要求的结构或关键词':v.length<10?'请写一个更完整的商务句子':!/[。！？.!?]$/.test(v)?'✓ 结构正确，别忘了句末标点':'✓ 结构准确，可展开参考答案对比语序'}
+ else if(b.id==='peek'){const on=$('#words').classList.toggle('hide');b.textContent=on?'👁️ 显示拼音和英文':'👁️ 遮住拼音和英文'}
+ else if(b.id==='play')say(dialog);
+ else if(b.id==='stop'){tts&&speechSynthesis.cancel()}
+ else if(b.id==='tbtn'){if(since){elapsed+=Date.now()-since;since=0;b.textContent='▶ 继续计时'}else{since=Date.now();b.textContent='⏸ 暂停计时'}pace()}
+ else if(b.id==='fab'||b.id==='finish')openNotes();
+ else if(b.id==='close')$('#drawer').hidden=true;
+ else if(b.id==='copy'){report();const fail=()=>{$('#out').select();$('#msg').textContent='请按复制键复制已选中的文字。'};
+  navigator.clipboard?navigator.clipboard.writeText($('#out').value).then(()=>$('#msg').textContent='✓ 已复制到剪贴板',fail):fail()}
+ else if(b.id==='dl'){report();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+$('#out').value],{type:'text/plain'}));a.download='芝麻开门-高级商务汉语笔记.txt';a.click()}
+});
+if(window.self!==window.top)$('#dl').hidden=true;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#drawer').hidden=true});
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f){$('#audio').src=URL.createObjectURL(f);$('#audio').hidden=false}});
+</script>
+</body>
+</html>
