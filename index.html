@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>芝麻开门 · 学习档案</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+
+/* 单栏课堂流程 + 顶部环节导航与计时 + 笔记抽屉 */
+:root{--bg:#f3f6f5;--card:#fff;--fg:#17262a;--mute:#566a6e;--line:#d5e0de;--accent:#0d6b63;--on:#fff;--gold:#8a5a00;--soft:#e4f1ee;--ok:#18703b;--bad:#b3261e;
+--disp:"Noto Serif SC","Songti SC",serif;--body:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1c;--card:#172527;--fg:#e6eeec;--mute:#9db2b3;--line:#2c4043;--accent:#58c2b4;--on:#08201d;--gold:#e6b655;--soft:#1d3534;--ok:#6fd394;--bad:#ff9a92;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1c;--card:#172527;--fg:#e6eeec;--mute:#9db2b3;--line:#2c4043;--accent:#58c2b4;--on:#08201d;--gold:#e6b655;--soft:#1d3534;--ok:#6fd394;--bad:#ff9a92;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.8 var(--body)}
+.wrap{max-width:900px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 90px}
+h1{font:900 2rem/1.3 var(--disp);margin:0}h2{font:700 1.4rem var(--disp);margin:0 0 4px}h3{font-size:1.05rem;margin:24px 0 8px;color:var(--accent)}
+.mute{color:var(--mute);font-size:.88rem}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;max-width:100%}
+button{cursor:pointer}button.on,button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+textarea{width:100%;min-height:70px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.word{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.word b{font:700 1.35rem var(--disp)}.word p{margin:4px 0;font-size:.9rem}
+.hide .py,.hide .en{visibility:hidden}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.q{padding:10px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.box{background:var(--soft);border-radius:8px;padding:12px 16px;margin:10px 0}
+.tbl{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border:1px solid var(--line);padding:3px 14px;text-align:right}
+#drawer{position:fixed;top:0;bottom:0;right:0;width:min(380px,100%);background:var(--card);border-left:1px solid var(--line);z-index:20;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;padding:10px 18px}
+#out{min-height:200px}
+.opts,.gopts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opts button{min-height:40px;padding:6px 16px}
+.gopts{flex-direction:column;align-items:stretch}.gopts button{text-align:left;padding:10px 14px}
+.gopts button[disabled]{opacity:.6;cursor:default}
+.gopts button.right{border-color:var(--ok);outline:2px solid var(--ok)}
+.buzz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.buzz button{min-height:72px;font-size:1.1rem;font-weight:700}
+.buzz button.p2{background:var(--gold);color:var(--card);border-color:var(--gold)}
+.scorebar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-size:1.1rem}
+.tbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0}#gbar{height:100%;background:var(--accent);width:100%;transition:width 1s linear}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.chip{padding:1px 10px;border-radius:14px;border:1px solid var(--line)}.chip.p0{border-color:var(--accent)}.chip.p1{border-color:var(--gold)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.door{min-height:72px;font:700 1.6rem var(--disp)}.door.on{font-size:1.05rem}
+@media (prefers-reduced-motion:reduce){#gbar{transition:none}}
+
+.userbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.userbar .sp{flex:1}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tc{margin-top:6px}
+
+</style></head><body>
+<div id="login" class="wrap">
+<h1>芝麻开门 · 学习档案</h1>
+<p class="mute">高级商务汉语一对一课程。请选择你的身份。</p>
+<div class="who">
+<section><h2>学生入口</h2><div class="col"><label for="sname">姓名</label><input id="sname" autocomplete="username"><label for="spin">密码</label><input id="spin" type="password" autocomplete="current-password"><button class="main" id="sgo">进入课程</button><p class="bad" id="err-student" role="alert"></p></div></section>
+<section><h2>老师入口</h2><div class="col"><label for="tcode">老师口令</label><input id="tcode" type="password" autocomplete="current-password"><button class="main" id="tgo">进入后台</button><p class="bad" id="err-teacher" role="alert"></p></div></section>
+</div></div>
+<div id="courseRoot" hidden>
+<div class="wrap"><div class="userbar"><span id="who"></span><span id="prog" class="mute"></span><span class="sp"></span><span id="syncst" class="mute" aria-live="polite"></span><button id="logout">退出</button></div><div id="remark" class="box" hidden></div>
+<h1>芝麻开门：贷款与加息</h1>
+<p class="mute">高级商务汉语 · 60分钟 · 目标：掌握39个财经词语，能用正确的语法造出商务句子<br>主题与生词参照《新丝路》高级速成商务汉语 I 第二课；对话、短文和例句为本课另行编写，公司与账号均为虚构。</p>
+<nav id="nav" aria-label="课程环节"></nav>
+<div class="row"><button id="tbtn" class="main">开始上课计时</button><span id="clock" aria-live="polite">00:00 / 60:00</span><span id="pace" class="mute"></span></div>
+<main id="main"></main>
+</div>
+<button id="fab" class="main">我的档案</button>
+<aside id="drawer" hidden>
+<div class="row"><h2>我的档案</h2><button id="close">关闭</button></div>
+<p class="mute">笔记、造句、收藏的生词和练习成绩会自动保存到你的学习档案，老师课后可以查看并留言。</p>
+<label for="free">课堂笔记</label><textarea id="free" data-save></textarea>
+<div class="row"><button id="copy" class="main">复制全部笔记</button><button id="dl">下载为文本文件</button><span id="msg" class="mute"></span></div>
+<textarea id="out" readonly aria-label="笔记汇总"></textarea>
+</aside>
+</div>
+<script>
+function bootCourse(INIT,USER,TOKEN){
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let store=INIT.state||{},dirty=false,busy=false,timer=0,queue={attempts:[],games:[]},secAcc={};
+try{const pend=sessionStorage.getItem('pend_'+USER.id);if(pend){store=JSON.parse(pend);dirty=true}}catch(e){}
+const save=()=>{dirty=true;try{sessionStorage.setItem('pend_'+USER.id,JSON.stringify(store))}catch(e){}schedule()};
+const stars=()=>store.stars||(store.stars=[]);
+
+const L=`申请书|shēnqǐngshū|名|written application|请在周一前把贷款申请书发给我们。
+提交|tíjiāo|动|submit|我们已经提交了全部财务资料。
+审核|shěnhé|动|examine and approve|银行正在审核这家公司的信用记录。
+实地考察|shídì kǎochá|动|on-site inspection|投资方下个月要来工厂实地考察。
+潜力|qiánlì|名|potential|东南亚市场的增长潜力很大。
+信任|xìnrèn|动/名|trust|感谢您长期以来对我们的信任。
+支付|zhīfù|动|pay|客户应在收货后十天内支付货款。
+转账|zhuǎnzhàng|动|transfer money|财务部今天下午给供应商转账。
+账号|zhànghào|名|account number|转账前请再核对一遍账号。
+签订|qiāndìng|动|sign (a contract)|双方昨天签订了合作协议。
+合同|hétong|名|contract|这份合同的有效期是三年。
+工作日|gōngzuòrì|名|working day|款项将在三个工作日内到账。
+受理|shòulǐ|动|accept and process|本行暂不受理个人的这类申请。
+客户|kèhù|名|client|我们要定期回访重要客户。
+抵押物|dǐyāwù|名|collateral|他用房产作为贷款的抵押物。`;
+const R=`加息|jiā xī|动|raise interest rates|市场认为央行年底还会加息。
+频繁|pínfán|形|frequent|汇率频繁波动，增加了出口风险。
+政策|zhèngcè|名|policy|新的税收政策明年开始实行。
+调控|tiáokòng|动|regulate (macro control)|政府出台措施调控房地产市场。
+增幅|zēngfú|名|rate of increase|今年销售额的增幅超过两成。
+外贸|wàimào|名|foreign trade|这个城市的经济很依赖外贸。
+顺差|shùnchā|名|trade surplus|本季度贸易顺差进一步扩大。
+负面|fùmiàn|形|negative|这条消息对股价产生了负面影响。
+攀升|pānshēng|动|climb, rise|原材料价格持续攀升。
+投放|tóufàng|动|put into circulation / market|公司计划向市场投放一批新产品。
+抑制|yìzhì|动|curb|加息有助于抑制过热的投资。
+供应|gōngyìng|动/名|supply|节日期间要保证食品供应。
+稳定|wěndìng|形/动|stable; stabilise|稳定物价是央行的重要目标。
+延期|yán qī|动|postpone|由于资金不足，项目只好延期。
+利息|lìxī|名|interest|这笔贷款每月要还多少利息？
+预期|yùqī|动/名|expect; expectation|本季度利润超出了市场预期。
+转存|zhuǎncún|动|re-deposit at the new rate|利率上调后，不少人去银行办理转存。
+理财|lǐ cái|动|manage finances|越来越多的年轻人开始学习理财。
+利息税|lìxīshuì|名|tax on interest|政府决定下调利息税。
+收益|shōuyì|名|return, earnings|高收益往往意味着高风险。
+优势|yōushì|名|advantage|价格是我们最大的优势。
+荡然无存|dàngrán wúcún|成语|vanish completely|丑闻曝光后，客户的信任荡然无存。
+率先|shuàixiān|副|be the first to|这家银行率先降低了手续费。
+旗下|qíxià|名|under (a company's) banner|集团旗下有三家子公司。`;
+const parse=s=>s.split('\n').map(l=>l.split('|'));
+const words=[...parse(L),...parse(R)];
+
+const dialog=[
+['男','您好，这里是北辰公司。'],
+['女','请问是王经理吗？我是南海投资公司的陈敏。'],
+['男','陈小姐您好，我就是。'],
+['女','贵公司提交的贷款申请书和相关资料我们已经收到。经过仔细审核和实地考察，我们认为这个项目很有潜力，原则上同意提供三百万元贷款。不过，利率要比同期银行贷款利率高零点五个百分点。'],
+['男','这个条件我们可以接受，非常感谢贵公司的信任。'],
+['女','放款之前，我想确认一下支付方式。收款账户名是青岛海蓝文化传播有限公司，对吗？'],
+['男','对。开户行是中国建设银行，账号是六二二七，零零零零，一二三四。'],
+['女','好的。另外，您希望什么时候签订合同？'],
+['男','最好在下周五之前。还有，听说贵公司有三个工作日快速贷款业务，我们能申请吗？'],
+['女','很抱歉，这项业务目前只受理上海地区的客户，而且需要提供房产或设备作为抵押物。贵公司的贷款，我们会在合同签订后七个工作日内转账。'],
+['男','明白了，那我们等您的消息。'],
+['女','好的，有问题随时联系，再见！']];
+
+const article=[
+'本月十五日起，某国央行把存款和贷款利率分别上调0.25和0.20个百分点。这是今年第四次加息，如此频繁地调整利率政策，在该国并不多见。',
+'分析人士认为，加息在预期之中。今年以来，该国投资增幅偏高，外贸顺差不断扩大，市场上投放的货币过多，食品和能源价格持续攀升，给居民生活带来了负面影响。央行希望通过调控抑制货币供应的过快增长，保持物价稳定。',
+'受影响最直接的是房贷客户。有人决定把购房计划延期，也有人打算提前还款，以减少利息支出。对存款人来说，如果定期存款刚存不久，可以考虑转存；如果快要到期，转存反而可能损失利息。',
+'加息和下调利息税还改变了理财市场。过去，不少银行理财产品可以免缴利息税，收益只要略高于存款就能吸引客户。如今存款收益提高，这一优势几乎荡然无存。为留住客户，某银行率先调整收费，将旗下部分理财产品的管理费从1.2%降至0.6%。'];
+
+const T=(id,list)=>list.map((x,i)=>`<div class="q" data-tf="${x[1]?1:0}" data-why="${x[2]}">${i+1}. ${x[0]}<div class="row"><select id="${id}${i}" aria-label="判断"><option value="">请判断</option><option value="1">正确</option><option value="0">错误</option></select><span class="fb"></span></div></div>`).join('');
+const C=(id,list)=>list.map((x,i)=>`<div class="q" data-ans="${x[1]}">${i+1}. ${x[0]}<div class="row"><input id="${id}${i}" aria-label="填写答案" autocomplete="off"><span class="fb"></span></div></div>`).join('');
+const check='<div class="row"><button class="main" data-check>批改</button><button data-show>显示答案</button><b class="score"></b></div>';
+const ref=(label,body)=>`<details><summary>${label}</summary><div class="box">${body}</div></details>`;
+const write=(id,label,hint)=>`<div class="q"><label for="${id}">${label}</label><textarea id="${id}" data-save data-label="${label.replace(/<[^>]+>/g,'')}" placeholder="${hint||'在这里写你的句子'}"></textarea></div>`;
+const own=(id,label)=>ref('老师／学生自备教材原文（可粘贴）',`<textarea id="${id}" data-save aria-label="${label}" placeholder="把${label}粘贴在这里，只保存在本机浏览器"></textarea>`);
+const word=w=>`<div class="word"><b>${w[0]}</b> <button data-say="${w[0]}。${w[4]}" aria-label="朗读${w[0]}">朗读</button> <button data-star="${w[0]}" aria-pressed="false">收藏</button><p><span class="py">${w[1]}</span> · ${w[2]} · <span class="en">${w[3]}</span></p><p>${w[4]}</p></div>`;
+
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const AUDIO='https://liqilaoshi.github.io/jinrongxuexi-jinyan2026/zhimakaimen_listening_conversation.mp3';
+/* 语境选词：答案位置每次随机，且各位置次数均衡 */
+const CH=(id,list)=>{const k=3,pos=shuf(list.map((_,i)=>i%k));
+ return '<div data-set>'+list.map((x,i)=>{const d=shuf(x[2]);d.splice(pos[i],0,x[1]);
+  return `<div class="q" data-ans="${x[1]}">${i+1}. ${x[0]}<div class="opts" role="group" aria-label="选项">${d.map(o=>`<button type="button" data-pick="${o}" aria-pressed="false">${o}</button>`).join('')}</div><input type="hidden" id="${id}${i}"><span class="fb"></span></div>`}).join('')+check+'</div>'};
+/* 搭配：题目顺序、备选词顺序、每题下拉顺序都随机，且备选词顺序不会与题目顺序一致 */
+const MX=(id,list,bank)=>{const qs=shuf(list.map((x,i)=>[x,i])),ans=list.map(x=>x[1]);let b;
+ do{b=shuf(bank)}while(b.filter(w=>ans.includes(w)).join()===qs.map(q=>q[0][1]).join());
+ return `<p class="mute">备选动词（有干扰项，每个词最多用一次）：${b.join('　')}</p><div data-set>`+qs.map(([x,i],n)=>`<div class="q" data-ans="${x[1]}">${n+1}. ${x[0]}<div class="row"><select id="${id}${i}" aria-label="选择动词"><option value="">请选择</option>${shuf(bank).map(o=>`<option value="${o}">${o}</option>`).join('')}</select><span class="fb"></span></div></div>`).join('')+check+'</div>'};
+const pattern=(id,title,explain,eg,task,need,model)=>`<h3>${title}</h3><p>${explain}</p><div class="box">${eg.join('<br>')}</div><div class="q" data-need="${need}"><label for="${id}">${task}</label><textarea id="${id}" data-save data-label="${title}：${task}"></textarea><div class="row"><button data-pat>检查结构</button><span class="fb" aria-live="polite"></span></div>${ref('参考答案',model)}</div>`;
+
+const secs=[
+['导入',5,`<p>先和同伴谈两个问题，每人用两三句话回答。</p>${write('w1','1. 你的公司或朋友向银行或投资方借过钱吗？对方看重什么？')}${write('w2','2. 利率上升时，个人和企业分别会怎么做？')}<div class="box">本课路线：生词 → 电话洽谈贷款（听）→ 央行加息（读）→ 四个句型 → 角色扮演与讨论<br>标题“芝麻开门”出自阿拉伯故事中的开门口令，这里比喻获得资金的门路。<br>觉得吃力时可以去“游戏”页放松3分钟：生词、阅读、句型环节末尾都有入口，游戏时课堂计时自动暂停。</div>`],
+['生词',12,`<p>先看汉字猜读音和意思，再核对。点“收藏”的词会进入笔记。</p><div class="row"><button id="peek">遮住拼音和英文</button></div><div id="words"><h3>听力词语（15）</h3><div class="grid">${parse(L).map(word).join('')}</div><h3>阅读词语（24）</h3><div class="grid">${parse(R).map(word).join('')}</div></div><h3>语境选词（点选一个）</h3>${CH('v',[
+['请在周五前向我行（　）贷款材料。','提交',['受理','签订']],
+['他用这套房子作贷款的（　），银行很快批准了。','抵押物',['潜力','账号']],
+['原材料成本不断（　），公司的利润空间越来越小。','攀升',['投放','延期']],
+['政府采取措施（　）房价过快上涨。','抑制',['供应','转存']],
+['这家公司（　）推出了手机转账服务，比同行早了半年。','率先',['荡然无存','负面']],
+['受天气影响，交货日期只能（　）。','延期',['预期','受理']]])}
+<h3>搭配练习：选出能搭配的动词</h3>${MX('m',[['（　）合同','签订'],['（　）投资者','吸引'],['（　）物价稳定','保持'],['（　）转存业务','办理'],['（　）负面影响','带来']],['签订','吸引','保持','办理','带来','支付','投放'])}`],
+['听力',12,`<p>场景：投资公司给贷款申请人打电话。先合上文本听两遍。</p><div class="row"><audio id="rec" controls preload="metadata" src="${AUDIO}" style="width:100%"></audio></div><p class="mute" id="recnote">点击播放键，听两遍后再做题。</p><details id="bk"><summary>录音放不出来？备用方式</summary><div class="row"><button id="play">播放浏览器合成声音</button><button id="stop">停止</button><label>语速 <select id="rate"><option value="0.8">慢</option><option value="1" selected>正常</option><option value="1.15">快</option></select></label></div><p class="mute" id="ttsnote">合成声音只是备用，效果因设备而异。也可以选择电脑里的录音文件播放：</p><div class="row"><input type="file" id="file" accept="audio/*" aria-label="选择录音文件"><audio id="audio" controls hidden></audio></div></details>
+<h3>一、判断正误</h3><div data-set>${T('l',[['打电话的男士代表投资公司。',0,'男士在申请贷款的北辰公司。'],['投资公司原则上同意提供贷款。',1,'“原则上同意提供三百万元贷款”。'],['贷款利率和同期银行利率一样。',0,'高0.5个百分点。'],['双方已经签订了合同。',0,'男士只是希望下周五之前签订。'],['快速贷款业务需要抵押物。',1,'需要房产或设备作抵押物。']])}${check}</div>
+<h3>二、再听一遍，填表</h3><div data-set>${C('f',[['投资方（公司简称）','南海投资公司|南海投资|南海'],['收款账户名','青岛海蓝文化传播有限公司'],['开户银行','中国建设银行|建设银行|建行'],['账号（数字）','622700001234'],['利率比同期银行贷款高几个百分点','0.5|零点五'],['希望签订合同的时间','下周五之前|下周五前|下周五以前'],['快速贷款几个工作日','3|三|3个|三个']])}${check}</div>
+<h3>三、熟读并替换画线部分</h3><div class="box">我公司对这些资料进行了<u>仔细审核</u>。<br>我们认为贵公司的<u>项目</u>很有发展潜力。<br>我还需要跟您确认一下<u>支付方式</u>。<br>如果没有什么意外的话，<u>下周就能签合同</u>。</div>${ref('听力文本（做完再看）',dialog.map(d=>`<p>${d[0]}：${d[1]}</p>`).join(''))}${own('own1','教材录音文本')}`],
+['阅读',12,`<p>限时4分钟读完。短文为教学虚构，数字不代表任何现实利率。</p><h3>一年第四次加息</h3>${article.map(p=>`<p>${p}</p>`).join('')}
+<h3>一、从短文中找词</h3><div data-set>${C('s',[['提高利息','加息'],['调节控制','调控'],['增加的幅度','增幅'],['推迟期限','延期'],['管理钱财','理财'],['一点儿也没有留下','荡然无存'],['第一个做某事','率先']])}${check}</div>
+<h3>二、判断正误</h3><div data-set>${T('r',[['这是该国今年第一次加息。',0,'是第四次。'],['该国出口总额大于进口总额。',1,'外贸顺差表示出口大于进口。'],['央行加息是为了增加货币投放。',0,'是为了抑制货币供应过快增长。'],['所有存款人都应该马上转存。',0,'快到期的定期存款转存可能损失利息。'],['存款收益提高后，理财产品的优势变小了。',1,'“这一优势几乎荡然无存”。']])}${check}</div>
+<h3>三、回答问题</h3>${write('r1','央行为什么加息？')}${write('r2','为什么有的房贷客户要提前还款？')}${write('r3','那家银行为什么降低管理费？')}${ref('参考答案','1. 投资增幅偏高、货币投放过多、物价上涨，央行要抑制货币供应过快增长，稳定物价。<br>2. 加息后利息支出增加，提前还款可以少付利息。<br>3. 理财产品的优势减弱，降费是为了留住客户。')}${own('own2','教材阅读短文')}`],
+['句型',12,`<p>每个句型先看例句，再造句。“检查结构”只检查关键结构和长度，语法是否通顺请对照参考答案或请老师批改。</p>
+${pattern('p1','分别……',"用于不同对象各自对应不同的动作或数值，放在动词前。对应顺序要一致。",['销售部和财务部分别提交了报告。','大米和食用油的价格分别上涨了5%和8%。'],'黄金和白银的价格今年各涨了多少？（分别）','分别','黄金和白银的价格今年分别上涨了12%和7%。（数字为练习假设）')}
+${pattern('p2','受……（的）影响',"说明原因，后面接结果。常见形式：受A影响，B……；B受A影响最大。",['受油价上涨影响，运输成本明显增加。','受本次加息影响最大的是房贷客户。'],'为什么不少出口企业利润下降了？（受……影响　本币升值）','受.+影响&升值','受本币升值影响，不少出口企业的利润下降了。')}
+${pattern('p3','从……（调）减至／增至……',"“至”后面是变化后的数值。比较：降低了30%（幅度）≠ 降至30%（结果）。",['管理费从1.2%降至0.6%。','员工人数从200人增至350人。'],'这个城市的房价涨得厉害吗？（从……涨至……）','从.+[涨增升]至','涨得很厉害，每平方米从两万元涨至三万元。（数字为练习假设）')}
+${pattern('p4','A高于／低于B……个百分点',"百分点用于两个百分数相减。利率从4%升到5%，是上升1个百分点，也可以说增长了25%。",['贷款利率高于同期存款利率2个百分点。'],'甲产品收益率是3.5%，乙产品是3%。请比较。','[高低]于.+百分点','甲产品的收益率高于乙产品0.5个百分点。')}
+<h3>找病句，改一改</h3><div data-set>${T('g',[['“苹果和香蕉的价格上涨了分别3%和5%。”这个句子语法正确。',0,'应说“分别上涨了3%和5%”。'],['“受到加息的影响，很多人推迟了购房计划。”这个句子语法正确。',1,'“受（到）……的影响”都可以。'],['“费用从100元减少至了到80元。”这个句子语法正确。',0,'应说“从100元减至80元”。']])}${check}</div>
+<h3>自由造句</h3><p>从收藏的生词中选三个，各写一个与你工作有关的句子。</p>${write('z1','造句一')}${write('z2','造句二')}${write('z3','造句三')}`],
+['讨论总结',7,`<h3>角色扮演（3分钟）</h3><div class="box">甲（申请人）：说明项目潜力，争取更低的利率和更快的放款。<br>乙（投资方）：询问抵押物，说明利率、支付方式和签约时间。<br>要求：至少用6个生词和2个句型。</div>
+<h3>看数据说话（3分钟）</h3><p class="mute">人民币贷款基准利率节选（年利率%），据教材图表，属2007年及以前的历史数据。</p><div class="tbl"><table><tr><th>调整日期</th><th>1年期</th><th>5年以上</th></tr><tr><td>2004.10.29</td><td>5.58</td><td>6.12</td></tr><tr><td>2006.08.19</td><td>6.12</td><td>6.84</td></tr><tr><td>2007.03.18</td><td>6.39</td><td>7.11</td></tr><tr><td>2007.07.21</td><td>6.84</td><td>7.38</td></tr><tr><td>2007.12.21</td><td>7.47</td><td>7.83</td></tr></table></div>
+${write('d1','用“从……增至……”和“高于……个百分点”描述表中数据')}${write('d2','你所在国家最近利率有什么变化？对个人和企业有利还是不利？')}
+<h3>课后总结（1分钟）</h3>${write('d3','今天最有用的三个词语和一个句型')}<div class="box">课后作业：写一封100字左右的邮件，向投资方确认支付方式和签约时间。</div>${write('d4','课后邮件')}`]];
+
+const gameSec=`<section id="sg" hidden><h2>课间小游戏</h2><p class="mute">两位同学共用一台设备，每局约3分钟，不计入课堂时间。赢的一方可以开“芝麻之门”抽奖（虚拟奖励，由老师兑现）。</p><div class="row"><label for="p1n">玩家一</label><input id="p1n" value="甲" size="6" maxlength="8"><label for="p2n">玩家二</label><input id="p2n" value="乙" size="6" maxlength="8"></div><div class="row"><button class="main" data-game="quiz">限时抢答 PK（由易到难，9题）</button><button data-game="chain">词语接龙 PK（3轮）</button></div><div id="gstage" class="box">请选择一个游戏。抢答：学生按 A 键，老师按 L 键，也可以直接点按钮。</div><div class="row"><button data-back>回到课程</button></div></section>`;
+$('#main').innerHTML=secs.map((s,i)=>`<section id="s${i}" ${i?'hidden':''}><h2>${s[0]}</h2><p class="mute">建议 ${s[1]} 分钟</p>${s[2]}<div class="row">${[1,3,4].includes(i)?'<button data-go="6">课间小游戏（计时暂停）</button>':''}${i?`<button data-go="${i-1}">上一环节</button>`:''}${i<5?`<button class="main" data-go="${i+1}">下一环节</button>`:'<button class="main" id="finish">整理我的笔记</button>'}</div></section>`).join('')+gameSec;
+$('#nav').innerHTML=secs.map((s,i)=>`<button data-go="${i}" class="${i?'':'on'}">${s[0]} ${s[1]}′</button>`).join('')+'<button data-go="6">游戏</button>';
+
+$$('[data-save]').forEach(e=>{e.value=store[e.id]||'';e.addEventListener('input',()=>{store[e.id]=e.value;if(e.dataset.label)(store._lab=store._lab||{})[e.id]=e.dataset.label;save();if(!$('#drawer').hidden&&e.id==='free')report()})});
+const paintStars=()=>$$('[data-star]').forEach(b=>{const on=stars().includes(b.dataset.star);b.classList.toggle('on',on);b.textContent=on?'已收藏':'收藏';b.setAttribute('aria-pressed',on)});paintStars();
+
+function report(){
+ const sv=words.filter(w=>stars().includes(w[0]));
+ let t='《芝麻开门》学习笔记\n\n【课堂笔记】\n'+(store.free||'（无）')+'\n\n【收藏生词】\n'+(sv.map(w=>`${w[0]}  ${w[1]}  ${w[3]}\n  例：${w[4]}`).join('\n')||'（无）')+'\n\n【我的写作与造句】\n';
+ t+=$$('textarea[data-label]').filter(e=>e.value.trim()).map(e=>`${e.dataset.label}\n  ${e.value.trim()}`).join('\n')||'（无）';
+ t+='\n\n【错题】\n'+(Object.values(store.wrong||{}).join('\n')||'（无）');
+ t+='\n\n【游戏奖励】\n'+((store.prizes||[]).join('\n')||'（无）');
+ $('#out').value=t}
+const openNotes=()=>{$('#drawer').hidden=false;report();$('#free').focus()};
+
+const norm=s=>s.replace(/[\s，,。.％%（）()]/g,m=>m==='.'?'.':'').replace(/。/g,'');
+function grade(set,reveal){let n=0;const det=[];const qs=[...set.querySelectorAll('.q')];
+ store.wrong||(store.wrong={});
+ qs.forEach(q=>{const el=q.querySelector('select,input'),fb=q.querySelector('.fb'),tf=q.dataset.tf;
+  const answers=tf!==undefined?[tf]:q.dataset.ans.split('|');
+  const ok=answers.map(norm).includes(norm(el.value));
+  const shown=tf!==undefined?(tf==='1'?'正确':'错误')+'。'+q.dataset.why:answers[0];
+  if(reveal){fb.className='fb';fb.textContent='答案：'+shown;return}
+  det.push({k:tf!==undefined?q.firstChild.textContent.trim().slice(0,24):answers[0],ok:ok?1:0,f:el.value!==''});n+=ok;fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'答对了'+(tf!==undefined?'。'+q.dataset.why:''):el.value?'不对，再想想':'还没作答';
+  if(ok)delete store.wrong[el.id];else if(el.value)store.wrong[el.id]=q.firstChild.textContent.trim()+' → '+shown});
+ if(!reveal){set.querySelector('.score').textContent=`${n} / ${qs.length}`;save();if(det.some(d=>d.f))logAttempt(qs[0].querySelector('select,input').id.replace(/\d+$/,''),n,qs.length,det.map(d=>({k:d.k,ok:d.ok})))}}
+
+let voices=[];const tts='speechSynthesis' in window;
+const loadV=()=>voices=tts?speechSynthesis.getVoices().filter(v=>/^zh[-_](CN|TW)|cmn/i.test(v.lang)):[];
+loadV();if(tts)speechSynthesis.onvoiceschanged=loadV;
+function say(lines){if(!tts){$('#ttsnote').textContent='此浏览器不支持语音合成，请由老师朗读或选择录音文件。';return}
+ speechSynthesis.cancel();lines.forEach(([who,text])=>{const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=+$('#rate').value;u.pitch=who==='男'?0.7:1.2;if(voices.length)u.voice=voices[who==='男'&&voices.length>1?1:0];speechSynthesis.speak(u)})}
+
+let cur=0,back=0,wasRunning=false;
+function go(i){if(i===6){if(cur!==6)back=cur;if(since){wasRunning=true;elapsed+=Date.now()-since;since=0;$('#tbtn').textContent='继续计时'}}else{clearInterval(gtimer);if(wasRunning){wasRunning=false;since=Date.now();$('#tbtn').textContent='暂停计时'}}cur=i;$$('#main > section').forEach((s,j)=>s.hidden=j!==i);$$('#nav button').forEach((b,j)=>b.classList.toggle('on',i===j));if(tts)speechSynthesis.cancel();$('#nav').scrollIntoView();pace()}
+let elapsed=0,since=0;const secsNow=()=>Math.floor((elapsed+(since?Date.now()-since:0))/1000);
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function pace(){const s=secsNow();$('#clock').textContent=fmt(s)+' / 60:00';const end=secs.slice(0,Math.min(cur,5)+1).reduce((a,x)=>a+x[1],0)*60;
+ $('#pace').textContent=s?(s>end?'本环节已超时，可以进入下一部分':`本环节请在第 ${end/60} 分钟前完成`):''}
+setInterval(()=>since&&pace(),1000);
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go!==undefined)go(+d.go);
+ else if(d.say)say([['女',d.say]]);
+ else if(d.pick!==undefined){const q=b.closest('.q');q.querySelectorAll('[data-pick]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});q.querySelector('input').value=d.pick}
+ else if(d.game){d.game==='quiz'?quizStart():chainStart()}
+ else if(d.buzz!==undefined)buzz(+d.buzz);
+ else if(d.qopt!==undefined)quizChoose(d.qopt);
+ else if(d.qnext!==undefined)quizNext();
+ else if(d.cnext!==undefined)chainNext();
+ else if(d.csub!==undefined)chainSubmit();
+ else if(d.hint!==undefined)chainHint();
+ else if(d.chal!==undefined)chainChallenge();
+ else if(d.judge)chainJudge(d.judge);
+ else if(d.door!==undefined)openDoor(b);
+ else if(d.back!==undefined)go(back);
+ else if(d.star){const a=stars(),i=a.indexOf(d.star);i<0?a.push(d.star):a.splice(i,1);save();paintStars()}
+ else if(d.check!==undefined||d.show!==undefined)grade(b.closest('[data-set]'),d.show!==undefined);
+ else if(d.pat!==undefined){const q=b.closest('.q'),v=q.querySelector('textarea').value.trim(),fb=q.querySelector('.fb');
+  const miss=!q.dataset.need.split('&').every(r=>new RegExp(r).test(v));
+  const pok=!(miss||v.length<10);if(v)logAttempt('pat'+q.querySelector('textarea').id.slice(1),pok?1:0,1,[{k:(q.querySelector('textarea').dataset.label||'').split('：')[0],ok:pok?1:0}]);fb.className='fb '+(miss||v.length<10?'bad':'ok');fb.textContent=miss?'还没用对要求的结构或词语':v.length<10?'请写一个完整的句子':!/[。！？.!?]$/.test(v)?'结构有了，别忘了句末标点':'结构有了，请对照参考答案检查语序'}
+ else if(b.id==='peek'){const on=$('#words').classList.toggle('hide');b.textContent=on?'显示拼音和英文':'遮住拼音和英文'}
+ else if(b.id==='play')say(dialog);
+ else if(b.id==='stop'){tts&&speechSynthesis.cancel()}
+ else if(b.id==='tbtn'){if(since){elapsed+=Date.now()-since;since=0;b.textContent='继续计时'}else{since=Date.now();b.textContent='暂停计时'}pace()}
+ else if(b.id==='fab'||b.id==='finish')openNotes();
+ else if(b.id==='close')$('#drawer').hidden=true;
+ else if(b.id==='copy'){report();const fail=()=>{$('#out').select();$('#msg').textContent='请按复制键复制已选中的文字。'};
+  navigator.clipboard?navigator.clipboard.writeText($('#out').value).then(()=>$('#msg').textContent='已复制',fail):fail()}
+ else if(b.id==='dl'){report();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+$('#out').value],{type:'text/plain'}));a.download='芝麻开门-笔记.txt';a.click()}
+});
+if(window.self!==window.top)$('#dl').hidden=true;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#drawer').hidden=true});
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f){$('#audio').src=URL.createObjectURL(f);$('#audio').hidden=false}});
+
+/* ===== 课间小游戏 ===== */
+const GN=()=>[($('#p1n').value.trim()||'甲'),($('#p2n').value.trim()||'乙')];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let G=null,gtimer=0;
+function startTimer(sec,onEnd){clearInterval(gtimer);G.left=sec;G.total=sec;paintTime();gtimer=setInterval(()=>{G.left--;paintTime();if(G.left<=0){clearInterval(gtimer);onEnd()}},1000)}
+function paintTime(){const e=$('#gtime'),bar=$('#gbar');if(e)e.textContent=G.left+'秒';if(bar)bar.style.width=(G.left/G.total*100)+'%'}
+const PRIZES=[['延期卡','下次的课后作业可以延期一天'],['率先权','下一个环节由你先发言'],['免审核券','免做一道课后题'],['加息券','下一局游戏开局先得2分'],['理财卡','选一个词，让老师教你三个相关搭配'],['选题权','下节课的讨论话题由你来选']];
+const doors=p=>`<div class="doors" data-doors="${p}">${[0,1,2,3,4,5].map(k=>`<button class="door" data-door="${k}" aria-label="打开第${k+1}扇门">门</button>`).join('')}</div><p class="mute" id="prize${p}" aria-live="polite">点一扇门，说“芝麻开门！”</p>`;
+function openDoor(b){const w=b.closest('.doors'),p=+w.dataset.doors;if(w.dataset.done)return;w.dataset.done='1';const pr=PRIZES[Math.random()*PRIZES.length|0];
+ w.querySelectorAll('.door').forEach(x=>x.disabled=true);b.textContent=pr[0];b.classList.add('on');$('#prize'+p).textContent=pr[0]+'：'+pr[1];
+ (store.prizes=store.prizes||[]).push(GN()[p]+' · '+pr[0]+'：'+pr[1]);save()}
+function endScreen(key,sub){clearInterval(gtimer);queue.games.push({game:key,s:G.s[0],t:G.s[1]});schedule();const n=GN(),[a,b]=G.s,w=a>b?[0]:b>a?[1]:[0,1];G.ph='end';
+ $('#gstage').innerHTML=`<h3 style="margin-top:0">比赛结束</h3><p>${esc(n[0])} ${a} 分　:　${b} 分 ${esc(n[1])}</p><p><b>${a===b?'平局，两位都可以开一次芝麻之门。':esc(n[w[0]])+' 获胜！'}</b></p>${w.map(p=>`<h3>${esc(n[p])}的芝麻之门</h3>${doors(p)}`).join('')}<div class="row"><button class="main" data-game="${key}">再来一局</button></div>`}
+
+/* —— 限时抢答 —— */
+const B2=[
+['央行今年已经连续三次（　），以抑制物价过快上涨。','加息',['转账','提交','受理'],'“加息”就是提高利率。'],
+['原定的还款日期到了，公司资金不够，只好申请（　）。','延期',['抑制','攀升','率先'],'“延期”是推迟期限。'],
+['双方经过三轮谈判，终于（　）了合作合同。','签订',['受理','抑制','投放'],'常用搭配是“签订合同”。'],
+['房价一路（　），很多年轻人买不起房。','攀升',['延期','转存','审核'],'“攀升”表示不断上涨。'],
+['贷款需要用房产作（　），银行才会放款。','抵押物',['申请书','增幅','顺差'],'房产可以作为抵押物。'],
+['本季度外贸（　）进一步扩大，出口明显大于进口。','顺差',['负面','客户','账号'],'出口大于进口叫顺差。']];
+const B3=[
+['分别','苹果和香蕉的价格分别上涨了3%和5%。',['苹果和香蕉的价格上涨了分别3%和5%。','苹果和香蕉的价格分别了上涨3%和5%。','分别苹果和香蕉的价格上涨了3%和5%。'],'“分别”要放在动词前面。'],
+['受……影响','受油价上涨的影响，运输成本增加了。',['被油价上涨的影响，运输成本增加了。','受油价上涨，影响运输成本增加了。','油价上涨受影响，运输成本增加了。'],'原因用“受……（的）影响”，后面接结果。'],
+['从……至……','管理费从1.2%降至0.6%。',['管理费降至1.2%从0.6%。','管理费从降至1.2%0.6%。','管理费从1.2%降了至0.6%。'],'格式是“从A降至B”，A在前，B在后。'],
+['百分点','今年的贷款利率高于去年0.5个百分点。',['今年的贷款利率比去年高于0.5个百分点。','今年的贷款利率高于0.5个百分点去年。','今年的贷款利率去年高于0.5个百分点。'],'“A高于B……”里不能再加“比”。'],
+['率先','这家银行率先降低了理财产品的管理费。',['这家银行降低率先了理财产品的管理费。','这家银行降低了率先理财产品的管理费。','率先这家银行降低了理财产品的管理费。'],'“率先”是副词，放在动词前。'],
+['如果……的话','如果没有意外的话，下周就能签合同。',['如果没有意外，的话下周就能签合同。','如果的话没有意外，下周就能签合同。','没有意外如果的话，下周就能签合同。'],'“的话”放在条件分句的末尾。']];
+const LIM={1:[12,8],2:[15,10],3:[20,14]};
+function quizStart(){const pick=(a,n)=>shuf(a).slice(0,n);
+ const l1=pick(words,3).map(w=>({lv:1,q:`“${w[0]}”（${w[1]}）是什么意思？`,a:w[3],o:shuf([w[3],...pick(words.filter(x=>x[3]!==w[3]),3).map(x=>x[3])]),why:`${w[0]}：${w[3]}。例：${w[4]}`}));
+ const l2=pick(B2,3).map(b=>({lv:2,q:b[0],a:b[1],o:shuf([b[1],...b[2]]),why:b[3]}));
+ const l3=pick(B3,3).map(b=>({lv:3,q:`【${b[0]}】哪个句子正确？`,a:b[1],o:shuf([b[1],...b[2]]),why:b[3]}));
+ G={type:'quiz',items:[...l1,...l2,...l3],i:0,s:[0,0],ph:'ask',who:-1,out:[],win:null};quizAsk()}
+function quizAsk(){const it=G.items[G.i];G.ph='ask';G.who=-1;G.out=[];G.win=null;quizDraw();startTimer(LIM[it.lv][0],()=>quizReveal(null))}
+function quizDraw(){const n=GN(),it=G.items[G.i],ph=G.ph,on=ph==='answer'||ph==='steal';
+ const lvn={1:'一级 词义',2:'二级 语境选词',3:'三级 语法'}[it.lv];
+ const st=ph==='ask'?'抢答！点自己的按钮（玩家一：A键，玩家二：L键）':ph==='answer'?esc(n[G.who])+' 请选择答案':ph==='steal'?'对方答错，'+esc(n[G.who])+' 可以抢答补分':(G.win!=null?esc(n[G.win])+' 得'+it.lv+'分':'本题无人得分');
+ $('#gstage').innerHTML=`<div class="scorebar"><span>${esc(n[0])} <b>${G.s[0]}</b></span><span class="mute">第${G.i+1}/${G.items.length}题 · ${lvn} · ${it.lv}分</span><span>${esc(n[1])} <b>${G.s[1]}</b></span></div><div class="tbar"><div id="gbar"></div></div><p class="mute" aria-live="polite">${st} <b id="gtime"></b></p><div class="box" style="font-size:1.1rem">${it.q}</div><div class="gopts">${it.o.map((o,k)=>`<button type="button" data-qopt="${esc(o)}" class="${ph==='reveal'&&o===it.a?'right':''}" ${on&&!G.out.includes(o)?'':'disabled'}>${k+1}. ${esc(o)}</button>`).join('')}</div>${ph==='ask'?`<div class="buzz"><button class="main" data-buzz="0">${esc(n[0])} 抢答（A）</button><button class="p2" data-buzz="1">${esc(n[1])} 抢答（L）</button></div>`:''}${ph==='reveal'?`<div class="box"><b>答案：</b>${esc(it.a)}<br>${esc(it.why)}</div><div class="row"><button class="main" data-qnext>${G.i+1<G.items.length?'下一题':'看结果'}</button></div>`:''}`;paintTime()}
+function buzz(p){if(!G||G.type!=='quiz'||G.ph!=='ask')return;G.who=p;G.ph='answer';quizDraw();startTimer(LIM[G.items[G.i].lv][1],quizWrong)}
+function quizChoose(o){if(!G||G.type!=='quiz'||(G.ph!=='answer'&&G.ph!=='steal'))return;const it=G.items[G.i];if(o===it.a){G.s[G.who]+=it.lv;quizReveal(G.who)}else{G.out.push(o);quizWrong()}}
+function quizWrong(){if(G.ph==='answer'){G.ph='steal';G.who=1-G.who;quizDraw();startTimer(LIM[G.items[G.i].lv][1],()=>quizReveal(null))}else quizReveal(null)}
+function quizReveal(w){clearInterval(gtimer);G.ph='reveal';G.win=w;quizDraw()}
+function quizNext(){G.i++;G.i>=G.items.length?endScreen('quiz'):quizAsk()}
+
+/* —— 词语接龙 —— */
+const LEX='贷款 款项 项目 目标 标准 准时 时间 间接 接受 受理 理财 财务 财政 政策 利率 率先 先进 进口 出口 口碑 账号 号码 合同 同期 期限 限额 额度 投资 资金 资本 本金 金额 额外 外贸 贸易 支付 付款 款式 价格 格式 物价 价值 值得 得到 到期 期货 货币 银行 行业 业务 实地 地区 客户 增长 长期 稳定 定期 抵押 押金 金融 融资 抑制 制度 供应 应收 收益 收入 入口 签订 订单 单位 利息 利润 审核 核算 潜力 力度 信任 任务 信用 用户 调控 控制 制造 造价 攀升 升值 值钱 延期 预期 频繁 繁荣 荣誉 加息 转账 转存 申请 请求 提交 交易 考察 优势 势力 负面 面对 对手 手续 续约 约定 定价 价款'.split(' ');
+const SEEDS=['贷款','合同','投资','银行','稳定','信任','物价','增长','客户','利率'];
+const lastCh=()=>G.chain[G.chain.length-1].w.slice(-1);
+function chainStart(){G={type:'chain',s:[0,0],round:1,hint:[1,1],used:[]};chainRound()}
+function chainRound(){const seed=SEEDS[Math.random()*SEEDS.length|0];G.ph='turn';G.chain=[{w:seed,p:'s',ok:true,pts:0}];G.used=[seed];G.turn=(G.round-1)%2;G.pend=null;G.judge=false;G.msg='';chainDraw();startTimer(15,()=>chainBreak(G.turn,'没有在时间内接上'))}
+function chainDraw(){const n=GN(),last=lastCh();let body;
+ if(G.ph==='roundend')body=`<div class="box">${esc(G.msg)}</div><div class="row"><button class="main" data-cnext>${G.round>=3?'看结果':'下一轮'}</button></div>`;
+ else if(G.judge)body=`<div class="box">老师裁定：“${esc(G.chain[G.pend].w)}”是一个成立的词语吗？</div><div class="row"><button class="main" data-judge="ok">成立</button><button data-judge="no">不成立</button></div>`;
+ else body=`<p>轮到 <b>${esc(n[G.turn])}</b>：请接以“<b>${esc(last)}</b>”开头的词语（2到6个汉字）<b id="gtime"></b></p><div class="row"><input id="cin" autocomplete="off" aria-label="接龙词语" maxlength="6" size="10"><button class="main" data-csub>提交</button><button data-hint>提示卡（剩${G.hint[G.turn]}张，扣1分）</button>${G.pend!=null?'<button data-chal>质疑上一个词</button>':''}</div><p class="mute" id="cmsg" aria-live="polite">${esc(G.msg||'')}</p>`;
+ $('#gstage').innerHTML=`<div class="scorebar"><span>${esc(n[0])} <b>${G.s[0]}</b></span><span class="mute">第${G.round}/3轮 · 词库内的词1分，本课生词2分，对方断龙加3分</span><span>${esc(n[1])} <b>${G.s[1]}</b></span></div><div class="tbar"><div id="gbar"></div></div><div class="chips">${G.chain.map(c=>`<span class="chip p${c.p}">${esc(c.w)}${c.ok?'':'？'}</span>`).join(' → ')}</div>${body}`;paintTime();const e=$('#cin');if(e)e.focus()}
+function chainSubmit(){const e=$('#cin');if(!e)return;const v=e.value.trim();const err=m=>{G.msg=m;chainDraw();$('#cin').value=v};
+ if(!/^[一-龥]{2,6}$/.test(v))return err('请输入2到6个汉字的词语');
+ if(v[0]!==lastCh())return err('第一个字必须是“'+lastCh()+'”');
+ if(G.used.includes(v))return err('这个词已经用过了');
+ const course=words.some(w=>w[0]===v),known=course||LEX.includes(v),pts=course?2:1;
+ G.s[G.turn]+=pts;G.chain.push({w:v,p:G.turn,ok:known,pts});G.used.push(v);G.pend=known?null:G.chain.length-1;G.msg='';G.turn=1-G.turn;chainDraw();startTimer(15,()=>chainBreak(G.turn,'没有在时间内接上'))}
+function chainHint(){if(G.hint[G.turn]<1){G.msg='你的提示卡用完了';return chainDraw()}
+ const c=LEX.filter(x=>x[0]===lastCh()&&!G.used.includes(x));G.hint[G.turn]--;G.s[G.turn]=Math.max(0,G.s[G.turn]-1);
+ G.msg=c.length?'提示：可以试试“'+c[Math.random()*c.length|0]+'”':'词库里没有可接的词，请自己想一个';chainDraw()}
+function chainChallenge(){clearInterval(gtimer);G.judge=true;chainDraw()}
+function chainJudge(r){G.judge=false;if(r==='ok'){G.chain[G.pend].ok=true;G.pend=null;chainDraw();startTimer(15,()=>chainBreak(G.turn,'没有在时间内接上'))}
+ else{const c=G.chain.pop();G.used.pop();G.s[c.p]=Math.max(0,G.s[c.p]-c.pts);G.pend=null;chainBreak(c.p,'“'+c.w+'”被裁定为不成立')}}
+function chainBreak(p,why){clearInterval(gtimer);const n=GN();G.s[1-p]+=3;G.ph='roundend';G.msg=why+'。'+n[p]+' 断龙，'+n[1-p]+' 赢得本轮，加3分。';chainDraw()}
+function chainNext(){if(G.round>=3)endScreen('chain');else{G.round++;chainRound()}}
+
+document.addEventListener('keydown',e=>{if(e.target.id==='cin'&&e.key==='Enter'){chainSubmit();return}
+ if(!G||G.type!=='quiz'||$('#sg').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+ if(G.ph==='ask'){if(k==='a')buzz(0);if(k==='l')buzz(1)}
+ else if(G.ph==='answer'||G.ph==='steal'){const o=G.items[G.i].o[+k-1];if(o&&!G.out.includes(o))quizChoose(o)}});
+$('#rec').addEventListener('error',()=>{$('#recnote').textContent='录音没有加载出来，可能是网络问题，或这个页面的安全设置不允许载入外部网站的音频。请展开下面的备用方式。';$('#bk').open=true});
+
+/* ===== 学习档案：同步、记录、老师评语 ===== */
+const hhmm=()=>new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+const setStatus=t=>{$('#syncst').textContent=t};
+function logAttempt(setId,score,total,detail){queue.attempts.push({ts:new Date().toISOString(),setId,score,total,detail});schedule()}
+function schedule(){clearTimeout(timer);timer=setTimeout(flush,3000);setStatus('有未同步的更改…')}
+function showProgress(p){if(p)$('#prog').textContent='学习进度 '+p.overall+'%'}
+function flush(){if(busy)return;
+ const b={attempts:queue.attempts.splice(0),games:queue.games.splice(0),sessions:Object.keys(secAcc).filter(k=>secAcc[k]>0).map(k=>({section:k,seconds:secAcc[k]}))};secAcc={};
+ const had=dirty;if(dirty)b.state=JSON.stringify(store);dirty=false;
+ if(!b.state&&!b.attempts.length&&!b.games.length&&!b.sessions.length)return;
+ busy=true;setStatus('同步中…');
+ gsr('api_sync',TOKEN,b).then(r=>{busy=false;if(!dirty)try{sessionStorage.removeItem('pend_'+USER.id)}catch(e){}setStatus('已同步 '+hhmm());showProgress(r.progress);applyComments(r.comments)})
+ .catch(e=>{busy=false;queue.attempts=b.attempts.concat(queue.attempts);queue.games=b.games.concat(queue.games);b.sessions.forEach(x=>secAcc[x.section]=(secAcc[x.section]||0)+x.seconds);if(had)dirty=true;
+  if(String(e&&e.message).indexOf('SESSION_EXPIRED')>=0){setStatus('登录已过期，请刷新页面重新登录（已写的内容会保留）');try{sessionStorage.removeItem('sesame_auth')}catch(x){}}
+  else{setStatus('未同步，稍后自动重试');setTimeout(flush,15000)}})}
+function applyComments(list){(list||[]).forEach(c=>{
+ if(c.itemId==='_lesson'){const r=$('#remark');r.hidden=false;r.innerHTML='<b>老师留言：</b>'+esc(c.text).replace(/\n/g,'<br>');return}
+ const ta=document.getElementById(c.itemId);if(!ta)return;let d=ta.parentNode.querySelector('.tc[data-for="'+c.itemId+'"]');
+ if(!d){d=document.createElement('div');d.className='tc box';d.dataset.for=c.itemId;ta.insertAdjacentElement('afterend',d)}
+ d.innerHTML='<b>老师点评：</b>'+esc(c.text).replace(/\n/g,'<br>')})}
+setInterval(flush,30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+let lastAct=Date.now();['click','keydown','input','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastAct<60000){const s=cur>5?'游戏':secs[cur][0];secAcc[s]=(secAcc[s]||0)+5}},5000);
+$('#who').textContent=USER.name+' 同学';
+$('#logout').onclick=()=>{flush();try{sessionStorage.removeItem('sesame_auth')}catch(e){}setTimeout(()=>location.reload(),600)};
+$('#p1n').value=USER.name.slice(0,8);$('#p2n').value='老师';
+applyComments(INIT.comments);showProgress(INIT.progress);setStatus(dirty?'有未同步的更改…':'已连接');if(dirty)schedule();
+
+}
+</script>
+
+<div id="teacherRoot" hidden>
+<header class="tbar2"><b>老师后台 · 芝麻开门</b><span class="mute" id="tstat"></span><span class="sp"></span><button id="tlogout">退出</button></header>
+<div class="tlayout">
+<aside class="tside">
+<h2>学生</h2>
+<div id="tlist" role="list"></div>
+<details id="addbox"><summary>新增学生账号</summary>
+<div class="col"><label for="nn">姓名（登录用）</label><input id="nn" maxlength="20" autocomplete="off">
+<label for="np">密码（至少6位，不填则自动生成）</label><input id="np" autocomplete="off">
+<button class="main" id="nadd">创建账号</button><p id="nmsg" class="mute" aria-live="polite"></p></div></details>
+</aside>
+<main class="tmain" id="tmain"><p class="mute">请在左边选择一位学生。</p></main>
+</div></div>
+<style>
+.tbar2{display:flex;gap:12px;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.sp{flex:1}
+.tlayout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px;max-width:1200px;margin:auto}
+@media (max-width:800px){.tlayout{grid-template-columns:1fr}}
+.tside h2,.tmain h2{margin:0 0 8px}
+.scard{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:8px}
+.scard.on{background:var(--soft);color:var(--fg);border-color:var(--accent);outline:2px solid var(--accent)}
+.scard small{display:block;color:var(--mute)}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--accent)}
+.pill{display:inline-block;padding:0 8px;border-radius:10px;font-size:.78rem;border:1px solid var(--bad);color:var(--bad);margin-left:6px}
+.pill.off{border-color:var(--mute);color:var(--mute)}
+.col{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.tile b{display:block;font:700 1.5rem var(--disp);font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:6px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.7rem;color:var(--mute)}
+.bars i{display:block;width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px}
+.bars span{height:14px}
+.dates{display:flex;gap:4px;font-size:.68rem;color:var(--mute)}.dates span{flex:1;text-align:center;min-width:0;overflow:hidden}
+.hrow{display:grid;grid-template-columns:7em minmax(0,1fr) 7em;gap:8px;align-items:center;margin:6px 0}
+.hrow .meter{margin:0;height:10px}
+.adv{border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:10px 14px;margin:8px 0}
+.adv.warn{border-left-color:var(--bad)}.adv.good{border-left-color:var(--ok)}.adv.info{border-left-color:var(--gold)}
+.adv b{display:block}
+.wr{border-bottom:1px solid var(--line);padding:10px 0}.wr .t{white-space:pre-wrap;background:var(--soft);padding:8px 12px;border-radius:6px;margin:6px 0}
+.wr.empty .t{color:var(--mute);background:none;padding:0}
+.ttab{overflow-x:auto}.ttab table{width:100%}.ttab td,.ttab th{text-align:left;padding:4px 10px;white-space:nowrap}
+</style>
+<script>
+const Teacher=(function(){
+ let token='',list=[],cur='',tab='overview',rep=null;
+ const $=s=>document.querySelector(s);
+ const E=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const P=x=>x==null?'—':Math.round(x*100)+'%';
+ const when=(ts,d)=>!ts?'还没有学习':d===0?'今天':d===1?'昨天':d+' 天前';
+ const tabs=[['overview','学习概览'],['records','学习记录'],['notes','笔记与造句'],['errors','错题与生词'],['growth','发展空间']];
+ function fail(e){const m=String(e&&e.message||e);if(m.indexOf('SESSION_EXPIRED')>=0){sessionStorage.removeItem('sesame_auth');location.reload();return}$('#tstat').textContent=m.replace(/^Error:\s*/,'')}
+ async function init(t){token=t;$('#teacherRoot').hidden=false;$('#tlogout').onclick=()=>{try{sessionStorage.removeItem('sesame_auth')}catch(e){}location.reload()};
+  $('#nadd').onclick=addStudent;await refresh()}
+ async function refresh(){try{list=await gsr('api_students',token);drawList();if(cur)openStudent(cur,true)}catch(e){fail(e)}}
+ function drawList(){$('#tlist').innerHTML=list.length?list.map(s=>`<button class="scard ${s.id===cur?'on':''}" data-sid="${s.id}"><b>${E(s.name)}</b>${s.active?'':'<span class="pill off">已停用</span>'}${s.alerts&&s.active?`<span class="pill">${s.alerts} 项需关注</span>`:''}<div class="meter" aria-hidden="true"><i style="width:${s.progress}%"></i></div><small>进度 ${s.progress}% · 正确率 ${P(s.mastery)} · 近7天 ${s.minutes7} 分钟</small><small>最近：${when(s.lastActive,s.daysSince)}</small></button>`).join(''):'<p class="mute">还没有学生，请在下面新增。</p>';
+  $('#tlist').querySelectorAll('[data-sid]').forEach(b=>b.onclick=()=>{tab='overview';openStudent(b.dataset.sid)})}
+ async function addStudent(){const m=$('#nmsg');m.textContent='';try{const r=await gsr('api_createStudent',token,$('#nn').value,$('#np').value);m.innerHTML=`已创建。请把登录信息告诉学生：<br><b>姓名：${E(r.name)}　密码：${E(r.pin)}</b><br>密码只显示这一次。`;$('#nn').value='';$('#np').value='';await refresh()}catch(e){m.textContent=String(e.message||e).replace(/^Error:\s*/,'')}}
+ async function openStudent(id,keep){cur=id;drawList();$('#tmain').innerHTML='<p class="mute">加载中…</p>';try{rep=await gsr('api_report',token,id);draw()}catch(e){fail(e)}}
+ function draw(){const r=rep,s=r.student;
+  $('#tmain').innerHTML=`<h2>${E(s.name)}<span class="mute" style="font-size:.9rem;font-weight:400"> · ${E(r.lesson)} · 最近：${when(r.totals.lastActive,r.totals.daysSince)}</span></h2>
+  <div class="row"><button id="rp">重置密码</button><button id="tg">${s.active?'停用账号':'恢复账号'}</button><span class="mute" id="amsg" aria-live="polite"></span></div>
+  <div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" data-tab="${t[0]}" class="${t[0]===tab?'on':''}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div><div id="tbody"></div>`;
+  $('#tmain').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
+  $('#rp').onclick=async()=>{try{const x=await gsr('api_resetPin',token,s.id,'');$('#amsg').innerHTML=`新密码：<b>${E(x.pin)}</b>（只显示这一次）`}catch(e){fail(e)}};
+  $('#tg').onclick=async()=>{try{await gsr('api_setActive',token,s.id,!s.active);await refresh()}catch(e){fail(e)}};
+  $('#tbody').innerHTML=({overview,records,notes,errors,growth})[tab]();
+  if(tab==='notes')bindNotes()}
+ function overview(){const r=rep,t=r.totals,p=r.progress,max=Math.max(10,...r.byDay.map(d=>d.minutes)),smax=Math.max(5,...r.sectionMin.map(d=>d.minutes));
+  return `<div class="tiles"><div class="tile">学习进度<b>${p.overall}%</b></div><div class="tile">综合正确率<b>${P(r.mastery)}</b></div><div class="tile">累计时间<b>${t.minutes}<small> 分</small></b></div><div class="tile">近7天<b>${t.minutes7}<small> 分</small></b></div><div class="tile">学习天数<b>${t.activeDays}</b></div><div class="tile">连续天数<b>${t.streak}</b></div></div>
+  <p class="mute">进度由三部分组成：练习完成 ${p.sets}/${p.setsTotal}，写作造句 ${p.writings}/${p.writingsTotal}，环节浏览 ${p.sections}/${p.sectionsTotal}。</p>
+  <h3>近14天学习分钟</h3><div class="bars" role="img" aria-label="近14天每天学习分钟">${r.byDay.map(d=>`<div title="${d.date}：${d.minutes} 分钟"><span>${d.minutes||''}</span><i style="height:${d.minutes/max*100}%"></i></div>`).join('')}</div><div class="dates">${r.byDay.map(d=>`<span>${d.date.slice(8)}</span>`).join('')}</div>
+  <h3>各项能力（最近一次正确率；括号内为第一次）</h3>${r.skills.length?r.skills.map(s=>`<div class="hrow"><span>${E(s.label)}</span><div class="meter"><i style="width:${(s.mastery||0)*100}%;${s.mastery<0.7?'background:var(--bad)':''}"></i></div><span>${P(s.mastery)}${s.first!=null&&s.attempts>1?`（${P(s.first)}）`:''}</span></div>`).join(''):'<p class="mute">还没有练习记录。</p>'}
+  <h3>各环节用时（分钟）</h3>${r.sectionMin.map(s=>`<div class="hrow"><span>${s.section}</span><div class="meter"><i style="width:${s.minutes/smax*100}%"></i></div><span>${s.minutes}</span></div>`).join('')}
+  <p class="mute">课间游戏：玩了 ${r.games.played} 局，学生赢 ${r.games.wins} 局。</p>`}
+ function records(){const r=rep;
+  return `<h3>练习成绩（最近60次）</h3><div class="ttab"><table><tr><th>时间</th><th>练习</th><th>得分</th></tr>${r.attempts.map(a=>`<tr><td>${E(new Date(a.ts).toLocaleString('zh-CN',{hour12:false}))}</td><td>${E(a.label)}</td><td>${a.score}/${a.total}</td></tr>`).join('')||'<tr><td colspan="3">暂无</td></tr>'}</table></div>
+  <h3>学习时间（按天和环节）</h3><div class="ttab"><table><tr><th>日期</th><th>环节</th><th>分钟</th></tr>${r.sessions.map(x=>`<tr><td>${E(x.date)}</td><td>${E(x.section)}</td><td>${x.minutes}</td></tr>`).join('')||'<tr><td colspan="3">暂无</td></tr>'}</table></div>`}
+ function notes(){const r=rep;
+  return `<h3>课堂笔记</h3><div class="wr ${r.notes.trim()?'':'empty'}"><div class="t">${E(r.notes.trim()||'（学生还没有写笔记）')}</div></div>
+  <h3>本课总评语（学生登录后会看到）</h3><div class="wr"><textarea id="c__lesson" aria-label="总评语" placeholder="写一段本课总评或下次课前的任务">${E(r.lessonRemark?r.lessonRemark.text:'')}</textarea><div class="row"><button class="main" data-save="_lesson">保存评语</button><span class="mute"></span></div></div>
+  <h3>写作与造句</h3>${r.writings.map(w=>`<div class="wr ${w.text.trim()?'':'empty'}"><b>${E(w.label)}</b><div class="t">${E(w.text.trim()||'（未作答）')}</div>${w.text.trim()?`<textarea id="c_${w.id}" aria-label="给${E(w.label)}的评语" placeholder="点评或改正">${E(w.comment?w.comment.text:'')}</textarea><div class="row"><button data-save="${w.id}">保存评语</button><span class="mute"></span></div>`:''}</div>`).join('')}`}
+ function bindNotes(){$('#tbody').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const id=b.dataset.save,m=b.nextElementSibling;try{await gsr('api_comment',token,cur,id,$('#c_'+id).value);m.textContent='已保存，学生下次同步时可见'}catch(e){m.textContent=String(e.message||e)}})}
+ function errors(){const r=rep;
+  return `<h3>易错项目（错误率不低于50%）</h3><div class="ttab"><table><tr><th>项目</th><th>练习</th><th>答错次数</th><th>作答次数</th></tr>${r.weakItems.map(w=>`<tr><td>${E(w.key)}</td><td>${E(w.set)}</td><td>${w.miss}</td><td>${w.total}</td></tr>`).join('')||'<tr><td colspan="4">暂无</td></tr>'}</table></div>
+  <h3>句型造句通过率</h3><div class="ttab"><table><tr><th>句型</th><th>尝试</th><th>通过</th><th>通过率</th></tr>${r.patterns.map(p=>`<tr><td>${E(p.label)}</td><td>${p.tries}</td><td>${p.pass}</td><td>${P(p.rate)}</td></tr>`).join('')}</table></div><p class="mute">“通过”只表示用到了指定结构，语法是否通顺仍需老师判断。</p>
+  <h3>学生收藏的生词（${r.stars.length}）</h3><p>${r.stars.map(E).join('、')||'暂无'}</p>
+  <h3>获得的游戏奖励</h3><p>${r.prizes.map(E).join('<br>')||'暂无'}</p>`}
+ function growth(){const r=rep;return `<p class="mute">以下建议由学习记录按规则自动生成，供备课参考。</p>`+r.advice.map(a=>`<div class="adv ${a.level}"><b>${E(a.title)}</b>${E(a.text)}</div>`).join('')}
+ return {init}
+})();
+</script>
+
+<script>
+/* ===== GitHub 托管版：把 google.script.run 换成对 Apps Script 网页应用的 fetch 调用 ===== */
+/* 部署 Apps Script 后，把下面引号里的内容换成“网页应用链接”（以 /exec 结尾） */
+window.API_URL='https://script.google.com/macros/s/AKfycbxH89Bex2aGjzKk7WZjVu9rw__J3-qOWYK6tLKyhXcSt1H8yLAzIYYJDztpw5yvv11o/exec';
+(function(){
+ function mk(){const h={};const o=new Proxy({},{get:(_,k)=>{
+  if(k==='withSuccessHandler')return f=>{h.s=f;return o};
+  if(k==='withFailureHandler')return f=>{h.f=f;return o};
+  return(...a)=>{
+   if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(window.API_URL||'')){h.f&&h.f({message:'CONFIG：index.html 里的 API_URL 还没有填写网页应用链接'});return}
+   fetch(window.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:k,args:a}),redirect:'follow'})
+    .then(r=>r.json()).then(r=>r.ok?(h.s&&h.s(r.v)):(h.f&&h.f({message:'Error: '+r.m})))
+    .catch(e=>h.f&&h.f({message:'NETWORK '+e}))}}});return o}
+ window.google={script:{get run(){return mk()}}};
+})();
+</script>
+<script>
+const gsr=(fn,...args)=>new Promise((ok,no)=>{const r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn](...args)});
+const A=s=>document.querySelector(s);
+async function login(role){const err=A('#err-'+role);err.textContent='';
+ try{const res=await gsr('api_login',role,role==='student'?A('#sname').value:'',role==='student'?A('#spin').value:A('#tcode').value);
+  if(!res.ok){err.textContent=res.error;return}
+  try{sessionStorage.setItem('sesame_auth',JSON.stringify(res))}catch(e){}
+  await enter(res)}catch(e){err.textContent=String(e&&e.message).indexOf('CONFIG')>=0?'管理员还没有设置服务器链接（见 README 的 GitHub 步骤）。':'无法连接服务器，请稍后再试。'}}
+async function enter(res){A('#login').hidden=true;
+ if(res.role==='teacher'){Teacher.init(res.token);return}
+ const init=await gsr('api_load',res.token);A('#courseRoot').hidden=false;bootCourse(init,res.student,res.token)}
+A('#sgo').onclick=()=>login('student');A('#tgo').onclick=()=>login('teacher');
+['spin','sname'].forEach(i=>A('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')login('student')}));
+A('#tcode').addEventListener('keydown',e=>{if(e.key==='Enter')login('teacher')});
+(async()=>{let r=null;try{r=JSON.parse(sessionStorage.getItem('sesame_auth'))}catch(e){}
+ if(r&&r.token){try{await enter(r)}catch(e){try{sessionStorage.removeItem('sesame_auth')}catch(x){}location.reload()}}})();
+</script>
+</body></html>
