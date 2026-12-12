@@ -1,0 +1,92 @@
+<div id="teacherRoot" hidden>
+<header class="tbar2"><b>老师后台 · 芝麻开门</b><span class="mute" id="tstat"></span><span class="sp"></span><button id="tlogout">退出</button></header>
+<div class="tlayout">
+<aside class="tside">
+<h2>学生</h2>
+<div id="tlist" role="list"></div>
+<details id="addbox"><summary>新增学生账号</summary>
+<div class="col"><label for="nn">姓名（登录用）</label><input id="nn" maxlength="20" autocomplete="off">
+<label for="np">密码（至少6位，不填则自动生成）</label><input id="np" autocomplete="off">
+<button class="main" id="nadd">创建账号</button><p id="nmsg" class="mute" aria-live="polite"></p></div></details>
+</aside>
+<main class="tmain" id="tmain"><p class="mute">请在左边选择一位学生。</p></main>
+</div></div>
+<style>
+.tbar2{display:flex;gap:12px;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.sp{flex:1}
+.tlayout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px;max-width:1200px;margin:auto}
+@media (max-width:800px){.tlayout{grid-template-columns:1fr}}
+.tside h2,.tmain h2{margin:0 0 8px}
+.scard{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:8px}
+.scard.on{background:var(--soft);color:var(--fg);border-color:var(--accent);outline:2px solid var(--accent)}
+.scard small{display:block;color:var(--mute)}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--accent)}
+.pill{display:inline-block;padding:0 8px;border-radius:10px;font-size:.78rem;border:1px solid var(--bad);color:var(--bad);margin-left:6px}
+.pill.off{border-color:var(--mute);color:var(--mute)}
+.col{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.tile b{display:block;font:700 1.5rem var(--disp);font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:6px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.7rem;color:var(--mute)}
+.bars i{display:block;width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px}
+.bars span{height:14px}
+.dates{display:flex;gap:4px;font-size:.68rem;color:var(--mute)}.dates span{flex:1;text-align:center;min-width:0;overflow:hidden}
+.hrow{display:grid;grid-template-columns:7em minmax(0,1fr) 7em;gap:8px;align-items:center;margin:6px 0}
+.hrow .meter{margin:0;height:10px}
+.adv{border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:10px 14px;margin:8px 0}
+.adv.warn{border-left-color:var(--bad)}.adv.good{border-left-color:var(--ok)}.adv.info{border-left-color:var(--gold)}
+.adv b{display:block}
+.wr{border-bottom:1px solid var(--line);padding:10px 0}.wr .t{white-space:pre-wrap;background:var(--soft);padding:8px 12px;border-radius:6px;margin:6px 0}
+.wr.empty .t{color:var(--mute);background:none;padding:0}
+.ttab{overflow-x:auto}.ttab table{width:100%}.ttab td,.ttab th{text-align:left;padding:4px 10px;white-space:nowrap}
+</style>
+<script>
+const Teacher=(function(){
+ let token='',list=[],cur='',tab='overview',rep=null;
+ const $=s=>document.querySelector(s);
+ const E=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const P=x=>x==null?'—':Math.round(x*100)+'%';
+ const when=(ts,d)=>!ts?'还没有学习':d===0?'今天':d===1?'昨天':d+' 天前';
+ const tabs=[['overview','学习概览'],['records','学习记录'],['notes','笔记与造句'],['errors','错题与生词'],['growth','发展空间']];
+ function fail(e){const m=String(e&&e.message||e);if(m.indexOf('SESSION_EXPIRED')>=0){sessionStorage.removeItem('sesame_auth');location.reload();return}$('#tstat').textContent=m.replace(/^Error:\s*/,'')}
+ async function init(t){token=t;$('#teacherRoot').hidden=false;$('#tlogout').onclick=()=>{try{sessionStorage.removeItem('sesame_auth')}catch(e){}location.reload()};
+  $('#nadd').onclick=addStudent;await refresh()}
+ async function refresh(){try{list=await gsr('api_students',token);drawList();if(cur)openStudent(cur,true)}catch(e){fail(e)}}
+ function drawList(){$('#tlist').innerHTML=list.length?list.map(s=>`<button class="scard ${s.id===cur?'on':''}" data-sid="${s.id}"><b>${E(s.name)}</b>${s.active?'':'<span class="pill off">已停用</span>'}${s.alerts&&s.active?`<span class="pill">${s.alerts} 项需关注</span>`:''}<div class="meter" aria-hidden="true"><i style="width:${s.progress}%"></i></div><small>进度 ${s.progress}% · 正确率 ${P(s.mastery)} · 近7天 ${s.minutes7} 分钟</small><small>最近：${when(s.lastActive,s.daysSince)}</small></button>`).join(''):'<p class="mute">还没有学生，请在下面新增。</p>';
+  $('#tlist').querySelectorAll('[data-sid]').forEach(b=>b.onclick=()=>{tab='overview';openStudent(b.dataset.sid)})}
+ async function addStudent(){const m=$('#nmsg');m.textContent='';try{const r=await gsr('api_createStudent',token,$('#nn').value,$('#np').value);m.innerHTML=`已创建。请把登录信息告诉学生：<br><b>姓名：${E(r.name)}　密码：${E(r.pin)}</b><br>密码只显示这一次。`;$('#nn').value='';$('#np').value='';await refresh()}catch(e){m.textContent=String(e.message||e).replace(/^Error:\s*/,'')}}
+ async function openStudent(id,keep){cur=id;drawList();$('#tmain').innerHTML='<p class="mute">加载中…</p>';try{rep=await gsr('api_report',token,id);draw()}catch(e){fail(e)}}
+ function draw(){const r=rep,s=r.student;
+  $('#tmain').innerHTML=`<h2>${E(s.name)}<span class="mute" style="font-size:.9rem;font-weight:400"> · ${E(r.lesson)} · 最近：${when(r.totals.lastActive,r.totals.daysSince)}</span></h2>
+  <div class="row"><button id="rp">重置密码</button><button id="tg">${s.active?'停用账号':'恢复账号'}</button><span class="mute" id="amsg" aria-live="polite"></span></div>
+  <div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" data-tab="${t[0]}" class="${t[0]===tab?'on':''}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div><div id="tbody"></div>`;
+  $('#tmain').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
+  $('#rp').onclick=async()=>{try{const x=await gsr('api_resetPin',token,s.id,'');$('#amsg').innerHTML=`新密码：<b>${E(x.pin)}</b>（只显示这一次）`}catch(e){fail(e)}};
+  $('#tg').onclick=async()=>{try{await gsr('api_setActive',token,s.id,!s.active);await refresh()}catch(e){fail(e)}};
+  $('#tbody').innerHTML=({overview,records,notes,errors,growth})[tab]();
+  if(tab==='notes')bindNotes()}
+ function overview(){const r=rep,t=r.totals,p=r.progress,max=Math.max(10,...r.byDay.map(d=>d.minutes)),smax=Math.max(5,...r.sectionMin.map(d=>d.minutes));
+  return `<div class="tiles"><div class="tile">学习进度<b>${p.overall}%</b></div><div class="tile">综合正确率<b>${P(r.mastery)}</b></div><div class="tile">累计时间<b>${t.minutes}<small> 分</small></b></div><div class="tile">近7天<b>${t.minutes7}<small> 分</small></b></div><div class="tile">学习天数<b>${t.activeDays}</b></div><div class="tile">连续天数<b>${t.streak}</b></div></div>
+  <p class="mute">进度由三部分组成：练习完成 ${p.sets}/${p.setsTotal}，写作造句 ${p.writings}/${p.writingsTotal}，环节浏览 ${p.sections}/${p.sectionsTotal}。</p>
+  <h3>近14天学习分钟</h3><div class="bars" role="img" aria-label="近14天每天学习分钟">${r.byDay.map(d=>`<div title="${d.date}：${d.minutes} 分钟"><span>${d.minutes||''}</span><i style="height:${d.minutes/max*100}%"></i></div>`).join('')}</div><div class="dates">${r.byDay.map(d=>`<span>${d.date.slice(8)}</span>`).join('')}</div>
+  <h3>各项能力（最近一次正确率；括号内为第一次）</h3>${r.skills.length?r.skills.map(s=>`<div class="hrow"><span>${E(s.label)}</span><div class="meter"><i style="width:${(s.mastery||0)*100}%;${s.mastery<0.7?'background:var(--bad)':''}"></i></div><span>${P(s.mastery)}${s.first!=null&&s.attempts>1?`（${P(s.first)}）`:''}</span></div>`).join(''):'<p class="mute">还没有练习记录。</p>'}
+  <h3>各环节用时（分钟）</h3>${r.sectionMin.map(s=>`<div class="hrow"><span>${s.section}</span><div class="meter"><i style="width:${s.minutes/smax*100}%"></i></div><span>${s.minutes}</span></div>`).join('')}
+  <p class="mute">课间游戏：玩了 ${r.games.played} 局，学生赢 ${r.games.wins} 局。</p>`}
+ function records(){const r=rep;
+  return `<h3>练习成绩（最近60次）</h3><div class="ttab"><table><tr><th>时间</th><th>练习</th><th>得分</th></tr>${r.attempts.map(a=>`<tr><td>${E(new Date(a.ts).toLocaleString('zh-CN',{hour12:false}))}</td><td>${E(a.label)}</td><td>${a.score}/${a.total}</td></tr>`).join('')||'<tr><td colspan="3">暂无</td></tr>'}</table></div>
+  <h3>学习时间（按天和环节）</h3><div class="ttab"><table><tr><th>日期</th><th>环节</th><th>分钟</th></tr>${r.sessions.map(x=>`<tr><td>${E(x.date)}</td><td>${E(x.section)}</td><td>${x.minutes}</td></tr>`).join('')||'<tr><td colspan="3">暂无</td></tr>'}</table></div>`}
+ function notes(){const r=rep;
+  return `<h3>课堂笔记</h3><div class="wr ${r.notes.trim()?'':'empty'}"><div class="t">${E(r.notes.trim()||'（学生还没有写笔记）')}</div></div>
+  <h3>本课总评语（学生登录后会看到）</h3><div class="wr"><textarea id="c__lesson" aria-label="总评语" placeholder="写一段本课总评或下次课前的任务">${E(r.lessonRemark?r.lessonRemark.text:'')}</textarea><div class="row"><button class="main" data-save="_lesson">保存评语</button><span class="mute"></span></div></div>
+  <h3>写作与造句</h3>${r.writings.map(w=>`<div class="wr ${w.text.trim()?'':'empty'}"><b>${E(w.label)}</b><div class="t">${E(w.text.trim()||'（未作答）')}</div>${w.text.trim()?`<textarea id="c_${w.id}" aria-label="给${E(w.label)}的评语" placeholder="点评或改正">${E(w.comment?w.comment.text:'')}</textarea><div class="row"><button data-save="${w.id}">保存评语</button><span class="mute"></span></div>`:''}</div>`).join('')}`}
+ function bindNotes(){$('#tbody').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const id=b.dataset.save,m=b.nextElementSibling;try{await gsr('api_comment',token,cur,id,$('#c_'+id).value);m.textContent='已保存，学生下次同步时可见'}catch(e){m.textContent=String(e.message||e)}})}
+ function errors(){const r=rep;
+  return `<h3>易错项目（错误率不低于50%）</h3><div class="ttab"><table><tr><th>项目</th><th>练习</th><th>答错次数</th><th>作答次数</th></tr>${r.weakItems.map(w=>`<tr><td>${E(w.key)}</td><td>${E(w.set)}</td><td>${w.miss}</td><td>${w.total}</td></tr>`).join('')||'<tr><td colspan="4">暂无</td></tr>'}</table></div>
+  <h3>句型造句通过率</h3><div class="ttab"><table><tr><th>句型</th><th>尝试</th><th>通过</th><th>通过率</th></tr>${r.patterns.map(p=>`<tr><td>${E(p.label)}</td><td>${p.tries}</td><td>${p.pass}</td><td>${P(p.rate)}</td></tr>`).join('')}</table></div><p class="mute">“通过”只表示用到了指定结构，语法是否通顺仍需老师判断。</p>
+  <h3>学生收藏的生词（${r.stars.length}）</h3><p>${r.stars.map(E).join('、')||'暂无'}</p>
+  <h3>获得的游戏奖励</h3><p>${r.prizes.map(E).join('<br>')||'暂无'}</p>`}
+ function growth(){const r=rep;return `<p class="mute">以下建议由学习记录按规则自动生成，供备课参考。</p>`+r.advice.map(a=>`<div class="adv ${a.level}"><b>${E(a.title)}</b>${E(a.text)}</div>`).join('')}
+ return {init}
+})();
+</script>

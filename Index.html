@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><base target="_top"><meta charset="UTF-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+
+/* 单栏课堂流程 + 顶部环节导航与计时 + 笔记抽屉 */
+:root{--bg:#f3f6f5;--card:#fff;--fg:#17262a;--mute:#566a6e;--line:#d5e0de;--accent:#0d6b63;--on:#fff;--gold:#8a5a00;--soft:#e4f1ee;--ok:#18703b;--bad:#b3261e;
+--disp:"Noto Serif SC","Songti SC",serif;--body:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1c;--card:#172527;--fg:#e6eeec;--mute:#9db2b3;--line:#2c4043;--accent:#58c2b4;--on:#08201d;--gold:#e6b655;--soft:#1d3534;--ok:#6fd394;--bad:#ff9a92;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1c;--card:#172527;--fg:#e6eeec;--mute:#9db2b3;--line:#2c4043;--accent:#58c2b4;--on:#08201d;--gold:#e6b655;--soft:#1d3534;--ok:#6fd394;--bad:#ff9a92;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.8 var(--body)}
+.wrap{max-width:900px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 90px}
+h1{font:900 2rem/1.3 var(--disp);margin:0}h2{font:700 1.4rem var(--disp);margin:0 0 4px}h3{font-size:1.05rem;margin:24px 0 8px;color:var(--accent)}
+.mute{color:var(--mute);font-size:.88rem}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;max-width:100%}
+button{cursor:pointer}button.on,button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+textarea{width:100%;min-height:70px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.word{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.word b{font:700 1.35rem var(--disp)}.word p{margin:4px 0;font-size:.9rem}
+.hide .py,.hide .en{visibility:hidden}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.q{padding:10px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.box{background:var(--soft);border-radius:8px;padding:12px 16px;margin:10px 0}
+.tbl{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border:1px solid var(--line);padding:3px 14px;text-align:right}
+#drawer{position:fixed;top:0;bottom:0;right:0;width:min(380px,100%);background:var(--card);border-left:1px solid var(--line);z-index:20;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;padding:10px 18px}
+#out{min-height:200px}
+.opts,.gopts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opts button{min-height:40px;padding:6px 16px}
+.gopts{flex-direction:column;align-items:stretch}.gopts button{text-align:left;padding:10px 14px}
+.gopts button[disabled]{opacity:.6;cursor:default}
+.gopts button.right{border-color:var(--ok);outline:2px solid var(--ok)}
+.buzz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.buzz button{min-height:72px;font-size:1.1rem;font-weight:700}
+.buzz button.p2{background:var(--gold);color:var(--card);border-color:var(--gold)}
+.scorebar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-size:1.1rem}
+.tbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0}#gbar{height:100%;background:var(--accent);width:100%;transition:width 1s linear}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.chip{padding:1px 10px;border-radius:14px;border:1px solid var(--line)}.chip.p0{border-color:var(--accent)}.chip.p1{border-color:var(--gold)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.door{min-height:72px;font:700 1.6rem var(--disp)}.door.on{font-size:1.05rem}
+@media (prefers-reduced-motion:reduce){#gbar{transition:none}}
+
+.userbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.userbar .sp{flex:1}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tc{margin-top:6px}
+
+</style></head><body>
+<div id="login" class="wrap">
+<h1>芝麻开门 · 学习档案</h1>
+<p class="mute">高级商务汉语一对一课程。请选择你的身份。</p>
+<div class="who">
+<section><h2>学生入口</h2><div class="col"><label for="sname">姓名</label><input id="sname" autocomplete="username"><label for="spin">密码</label><input id="spin" type="password" autocomplete="current-password"><button class="main" id="sgo">进入课程</button><p class="bad" id="err-student" role="alert"></p></div></section>
+<section><h2>老师入口</h2><div class="col"><label for="tcode">老师口令</label><input id="tcode" type="password" autocomplete="current-password"><button class="main" id="tgo">进入后台</button><p class="bad" id="err-teacher" role="alert"></p></div></section>
+</div></div>
+<?!= include('Student') ?>
+<?!= include('Teacher') ?>
+<script>
+const gsr=(fn,...args)=>new Promise((ok,no)=>{const r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn](...args)});
+const A=s=>document.querySelector(s);
+async function login(role){const err=A('#err-'+role);err.textContent='';
+ try{const res=await gsr('api_login',role,role==='student'?A('#sname').value:'',role==='student'?A('#spin').value:A('#tcode').value);
+  if(!res.ok){err.textContent=res.error;return}
+  try{sessionStorage.setItem('sesame_auth',JSON.stringify(res))}catch(e){}
+  await enter(res)}catch(e){err.textContent='无法连接服务器，请稍后再试。'}}
+async function enter(res){A('#login').hidden=true;
+ if(res.role==='teacher'){Teacher.init(res.token);return}
+ const init=await gsr('api_load',res.token);A('#courseRoot').hidden=false;bootCourse(init,res.student,res.token)}
+A('#sgo').onclick=()=>login('student');A('#tgo').onclick=()=>login('teacher');
+['spin','sname'].forEach(i=>A('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')login('student')}));
+A('#tcode').addEventListener('keydown',e=>{if(e.key==='Enter')login('teacher')});
+(async()=>{let r=null;try{r=JSON.parse(sessionStorage.getItem('sesame_auth'))}catch(e){}
+ if(r&&r.token){try{await enter(r)}catch(e){try{sessionStorage.removeItem('sesame_auth')}catch(x){}location.reload()}}})();
+</script>
+</body></html>
